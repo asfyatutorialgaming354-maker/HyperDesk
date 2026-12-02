@@ -1,11 +1,13 @@
 package com.aazid.hyperdesk;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -18,9 +20,9 @@ import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.graphics.Color;
 import android.webkit.JavascriptInterface;
 import android.webkit.MimeTypeMap;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -30,13 +32,22 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private static WebView activeWebView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private static final int FILE_CHOOSER_REQ = 1001;
+    private static final int PERM_REQ = 1002;
+    private volatile String cachedInstalledAppsJson = null;
+    private final ExecutorService bgExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +56,7 @@ public class MainActivity extends Activity {
 
         webView = new WebView(this);
         activeWebView = webView;
+        webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         setContentView(webView);
 
         WebSettings s = webView.getSettings();
@@ -67,15 +79,135 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         }
-        // Desktop Edge User-Agent sesuai konstanta HD_EDGE_UA di index.html
-        // Mode desktop: User-Agent Edge desktop (wajib untuk builder + WebView)
         s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0");
 
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback, FileChooserParams fileChooserParams) {
+                if (filePathCallback != null) {
+                    try { filePathCallback.onReceiveValue(null); } catch (Exception ignored) {}
+                }
+                filePathCallback = callback;
+
+                String[] acceptTypes = fileChooserParams != null ? fileChooserParams.getAcceptTypes() : null;
+                boolean allowMultiple = fileChooserParams != null && fileChooserParams.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+
+                String mime = "*/*";
+                if (acceptTypes != null && acceptTypes.length > 0) {
+                    String joined = String.join(",", acceptTypes).toLowerCase();
+                    if (joined.contains("image") && !joined.contains("video") && !joined.contains("*/*")) {
+                        mime = "image/*";
+                    } else if (joined.contains("video") && !joined.contains("image") && !joined.contains("*/*")) {
+                        mime = "video/*";
+                    } else if (acceptTypes[0] != null && !acceptTypes[0].trim().isEmpty()) {
+                        mime = acceptTypes[0].trim();
+                    }
+                }
+
+                try {
+                    Intent contentIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                    contentIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                    contentIntent.setType(mime);
+                    if (allowMultiple) {
+                        contentIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    }
+
+                    Intent chooser = Intent.createChooser(contentIntent, "Pilih File atau Galeri");
+                    if ("image/*".equals(mime) || "video/*".equals(mime)) {
+                        Intent pickIntent = new Intent(Intent.ACTION_PICK);
+                        pickIntent.setType(mime);
+                        if (allowMultiple) {
+                            pickIntent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                        }
+                        chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[]{ pickIntent });
+                    }
+                    startActivityForResult(chooser, FILE_CHOOSER_REQ);
+                    return true;
+                } catch (Exception e) {
+                    if (filePathCallback != null) {
+                        filePathCallback.onReceiveValue(null);
+                        filePathCallback = null;
+                    }
+                    return false;
+                }
+            }
+        });
+
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
+        // Pre-warm daftar aplikasi di background thread agar UI tidak macet saat boot
+        preloadInstalledAppsAsync();
+
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void preloadInstalledAppsAsync() {
+        bgExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                String json = buildInstalledAppsJson();
+                cachedInstalledAppsJson = json;
+                if (activeWebView != null) {
+                    activeWebView.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (activeWebView != null) {
+                                activeWebView.evaluateJavascript(
+                                    "if(window.hdSyncAndroidAppIcons){window.hdSyncAndroidAppIcons(false);}",
+                                    null
+                                );
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private String buildInstalledAppsJson() {
+        JSONArray arr = new JSONArray();
+        try {
+            PackageManager pm = getPackageManager();
+            List<ApplicationInfo> packages = pm.getInstalledApplications(PackageManager.GET_META_DATA);
+            for (ApplicationInfo app : packages) {
+                if (app.packageName.equals(getPackageName())) continue;
+                if (pm.getLaunchIntentForPackage(app.packageName) != null) {
+                    try {
+                        JSONObject obj = new JSONObject();
+                        obj.put("name", pm.getApplicationLabel(app).toString());
+                        obj.put("packageName", app.packageName);
+                        obj.put("icon", drawableToBase64(pm.getApplicationIcon(app)));
+                        arr.put(obj);
+                    } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
+        return arr.toString();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQ) {
+            if (filePathCallback != null) {
+                Uri[] results = null;
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    if (data.getClipData() != null) {
+                        int count = data.getClipData().getItemCount();
+                        results = new Uri[count];
+                        for (int i = 0; i < count; i++) {
+                            results[i] = data.getClipData().getItemAt(i).getUri();
+                        }
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{ data.getData() };
+                    }
+                }
+                filePathCallback.onReceiveValue(results);
+                filePathCallback = null;
+            }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     @Override
@@ -86,7 +218,6 @@ public class MainActivity extends Activity {
 
     private void hideSystemUI() {
         Window window = getWindow();
-        // Fullscreen edge-to-edge termasuk area lubang kamera / notch
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             WindowManager.LayoutParams lp = window.getAttributes();
             lp.layoutInDisplayCutoutMode =
@@ -105,7 +236,6 @@ public class MainActivity extends Activity {
             | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | View.SYSTEM_UI_FLAG_FULLSCREEN
         );
-        // WebView ikut full
         if (webView != null) {
             webView.setPadding(0, 0, 0, 0);
             webView.setBackgroundColor(Color.BLACK);
@@ -130,7 +260,7 @@ public class MainActivity extends Activity {
 
     private String drawableToBase64(Drawable drawable) {
         try {
-            int size = 96;
+            int size = 72;
             Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bitmap);
             if (drawable instanceof BitmapDrawable && ((BitmapDrawable) drawable).getBitmap() != null) {
@@ -142,8 +272,8 @@ public class MainActivity extends Activity {
                 drawable.draw(canvas);
             }
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            bitmap.compress(Bitmap.CompressFormat.PNG, 90, baos);
-            return "data:image/png;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+            bitmap.compress(Bitmap.CompressFormat.WEBP, 82, baos);
+            return "data:image/webp;base64," + Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
         } catch (Exception e) {
             return "";
         }
@@ -152,22 +282,16 @@ public class MainActivity extends Activity {
     public class AndroidBridge {
         @JavascriptInterface
         public String getInstalledApps() {
-            JSONArray arr = new JSONArray();
-            PackageManager pm = getPackageManager();
-            List<ApplicationInfo> packages = pm.getInstalledApplications(PackageManager.GET_META_DATA);
-            for (ApplicationInfo app : packages) {
-                if (app.packageName.equals(getPackageName())) continue;
-                if (pm.getLaunchIntentForPackage(app.packageName) != null) {
-                    try {
-                        JSONObject obj = new JSONObject();
-                        obj.put("name", pm.getApplicationLabel(app).toString());
-                        obj.put("packageName", app.packageName);
-                        obj.put("icon", drawableToBase64(pm.getApplicationIcon(app)));
-                        arr.put(obj);
-                    } catch (Exception ignored) {}
-                }
+            if (cachedInstalledAppsJson != null) {
+                return cachedInstalledAppsJson;
             }
-            return arr.toString();
+            preloadInstalledAppsAsync();
+            return "[]";
+        }
+
+        @JavascriptInterface
+        public void refreshInstalledApps() {
+            preloadInstalledAppsAsync();
         }
 
         @JavascriptInterface
@@ -181,6 +305,23 @@ public class MainActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             return false;
+        }
+
+        @JavascriptInterface
+        public void requestMediaPermissions() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                requestPermissions(new String[]{
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO,
+                    Manifest.permission.READ_MEDIA_AUDIO,
+                    Manifest.permission.POST_NOTIFICATIONS
+                }, PERM_REQ);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                requestPermissions(new String[]{
+                    Manifest.permission.READ_EXTERNAL_STORAGE,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE
+                }, PERM_REQ);
+            }
         }
 
         @JavascriptInterface
@@ -226,6 +367,16 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 startActivity(new Intent(Settings.ACTION_SETTINGS));
             }
+        }
+
+        @JavascriptInterface
+        public void enableImmersive() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    hideSystemUI();
+                }
+            });
         }
 
         @JavascriptInterface
@@ -286,7 +437,7 @@ public class MainActivity extends Activity {
         public String readFileBase64(String filePath) {
             try {
                 File file = new File(filePath);
-                if (!file.exists() || file.isDirectory() || file.length() > 15 * 1024 * 1024) return "";
+                if (!file.exists() || file.isDirectory() || file.length() > 25 * 1024 * 1024) return "";
                 FileInputStream fis = new FileInputStream(file);
                 byte[] data = new byte[(int) file.length()];
                 int read = fis.read(data);
@@ -300,6 +451,49 @@ public class MainActivity extends Activity {
                 return "";
             }
         }
+
+        @JavascriptInterface
+        public boolean saveBase64File(String dirPath, String fileName, String base64Data) {
+            try {
+                File dir = (dirPath == null || dirPath.isEmpty())
+                        ? new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "HyperDesk")
+                        : new File(dirPath);
+                if (!dir.exists()) dir.mkdirs();
+                String cleanB64 = base64Data;
+                int commaIdx = base64Data.indexOf(',');
+                if (commaIdx >= 0) cleanB64 = base64Data.substring(commaIdx + 1);
+                byte[] bytes = Base64.decode(cleanB64, Base64.DEFAULT);
+                File outFile = new File(dir, fileName);
+                FileOutputStream fos = new FileOutputStream(outFile);
+                fos.write(bytes);
+                fos.flush();
+                fos.close();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void openFile(String filePath) {
+            try {
+                File file = new File(filePath);
+                if (!file.exists()) return;
+                String ext = MimeTypeMap.getFileExtensionFromUrl(Uri.fromFile(file).toString());
+                String mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext != null ? ext.toLowerCase() : "");
+                if (mime == null) mime = "*/*";
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(Uri.fromFile(file), mime);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(intent, "Buka dengan"));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        bgExecutor.shutdownNow();
+        super.onDestroy();
     }
 
     @Override
@@ -307,4 +501,3 @@ public class MainActivity extends Activity {
         if (webView.canGoBack()) webView.goBack();
     }
 }
-

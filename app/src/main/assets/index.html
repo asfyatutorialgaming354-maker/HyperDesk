@@ -8072,27 +8072,29 @@ body.hd-hidden .app-window { will-change: auto; }
     if (typeof hdTrackNativeApp === 'function') hdTrackNativeApp(pkg, appName);
 
     const bridge = window.AndroidBridge || window.AndroidAPI || null;
-    const mode = (window.hdMultitaskMode || localStorage.getItem('hd_multitask_mode') || 'system');
+    const floatSys = localStorage.getItem('hd_float_system') === '1';
+    const floatShi = localStorage.getItem('hd_float_shizuku') === '1';
+    const floatOn = floatSys || floatShi;
 
-    // Off (system) = floating/freeform Android. On (hyperdesk) = Shizuku dulu, lalu freeform.
-    if (bridge) {
-      if (mode === 'hyperdesk') {
-        for (const fn of ['launchViaShizuku', 'launchAppShizuku', 'launchFreeform', 'launchAppFreeform']) {
+    // Multitasking floating aktif hanya jika salah satu saklar ON (bukan split screen)
+    if (bridge && floatOn) {
+      if (floatShi) {
+        for (const fn of ['launchViaShizuku', 'launchAppShizuku']) {
           if (typeof bridge[fn] === 'function') {
             try {
               bridge[fn](pkg);
-              showToast('HyperDesk floating: ' + (appName || pkg));
+              showToast('Floating Shizuku: ' + (appName || pkg));
               return true;
             } catch (_) {}
           }
         }
-      } else {
-        // Mode sistem: prioritaskan freeform / floating (bukan sekadar full-screen biasa)
-        for (const fn of ['launchFreeform', 'launchAppFreeform', 'launchApp']) {
+      }
+      if (floatSys || floatShi) {
+        for (const fn of ['launchFreeform', 'launchAppFreeform']) {
           if (typeof bridge[fn] === 'function') {
             try {
               bridge[fn](pkg);
-              showToast('Floating sistem: ' + (appName || pkg));
+              showToast('Floating: ' + (appName || pkg));
               return true;
             } catch (_) {}
           }
@@ -9801,7 +9803,7 @@ body.hd-hidden .app-window { will-change: auto; }
         </div>
       `;
     } else if (tab === 'accounts') {
-      const mtOn = (localStorage.getItem('hd_multitask_mode') === 'hyperdesk');
+      // dual float switches: hd_float_system / hd_float_shizuku
       body.innerHTML = `
         ${headerBreadcrumb}
         <div class="win-set-card-col">
@@ -9839,17 +9841,27 @@ body.hd-hidden .app-window { will-change: auto; }
           <button class="btn-small" onclick="hdOpenDefaultLauncherSettings()">Buka Setelan</button>
         </div>
 
-        <div class="win-set-card-col">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:12.5px; font-weight:600;">Multitasking APK Asli</div>
-              <div style="font-size:11px; color:var(--text-muted); line-height:1.45;margin-top:4px;">
-                <b>Off — Sistem HP (floating)</b>: buka APK dalam mode freeform / floating Android (bukan split). Muncul di Tab &amp; taskbar bawah.<br>
-                <b>On — HyperDesk + Shizuku</b>: coba floating mandiri HyperDesk (kontrol penuh butuh Shizuku).
-              </div>
-            </div>
-            <div class="win-switch ${mtOn ? 'on' : ''}" title="Off=sistem floating · On=HyperDesk/Shizuku" onclick="(function(el){const on=!el.classList.contains('on');hdSetMultitaskMode(on?'hyperdesk':'system');el.classList.toggle('on',on);})(this)"></div>
+        <div class="win-set-card-col" style="gap:12px;">
+          <div style="font-size:12.5px; font-weight:600;">Multitasking / Floating APK</div>
+          <div style="font-size:11px; color:var(--text-muted); line-height:1.45;">
+            Aktifkan <b>salah satu atau keduanya</b>. Kalau keduanya mati, APK dibuka normal (full screen).<br>
+            Tidak memakai split screen — fokus jendela mengambang (floating / freeform / pop-up).
           </div>
+          <div class="win-set-card" style="margin:0;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px; font-weight:600;">Floating Apps — Sistem HP</div>
+              <div style="font-size:11px; color:var(--text-muted);">Freeform / pop-up bawaan Android (tanpa Shizuku). Cocok jika device support multi-window bebas.</div>
+            </div>
+            <div class="win-switch ${localStorage.getItem('hd_float_system')==='1' ? 'on' : ''}" onclick="(function(el){const on=!el.classList.contains('on');localStorage.setItem('hd_float_system',on?'1':'0');el.classList.toggle('on',on);try{showToast(on?'Floating sistem: ON':'Floating sistem: OFF');}catch(_){}})(this)"></div>
+          </div>
+          <div class="win-set-card" style="margin:0;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px; font-weight:600;">Floating Apps — Shizuku</div>
+              <div style="font-size:11px; color:var(--text-muted);">Perintah freeform lewat Shizuku (butuh app Shizuku aktif). Untuk device yang sistem-float-nya terbatas.</div>
+            </div>
+            <div class="win-switch ${localStorage.getItem('hd_float_shizuku')==='1' ? 'on' : ''}" onclick="(function(el){const on=!el.classList.contains('on');localStorage.setItem('hd_float_shizuku',on?'1':'0');el.classList.toggle('on',on);try{showToast(on?'Floating Shizuku: ON':'Floating Shizuku: OFF');}catch(_){}})(this)"></div>
+          </div>
+          <button class="btn-ghost" style="align-self:flex-start;" onclick="try{const b=window.AndroidBridge;if(b&amp;&amp;b.openShizukuOrInfo)b.openShizukuOrInfo();else window.open('https://shizuku.rikka.app/','_blank');}catch(e){}">Buka / unduh Shizuku</button>
         </div>
 
         <div class="win-set-card">

@@ -311,14 +311,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void requestMediaPermissions() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                requestPermissions(new String[]{
+                MainActivity.this.requestPermissions(new String[]{
                     Manifest.permission.READ_MEDIA_IMAGES,
                     Manifest.permission.READ_MEDIA_VIDEO,
                     Manifest.permission.READ_MEDIA_AUDIO,
                     Manifest.permission.POST_NOTIFICATIONS
                 }, PERM_REQ);
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                requestPermissions(new String[]{
+                MainActivity.this.requestPermissions(new String[]{
                     Manifest.permission.READ_EXTERNAL_STORAGE,
                     Manifest.permission.WRITE_EXTERNAL_STORAGE
                 }, PERM_REQ);
@@ -693,7 +693,7 @@ public class MainActivity extends Activity {
                         Toast.makeText(MainActivity.this, "Izin sudah diberikan", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    requestPermissions(need.toArray(new String[0]), PERM_REQ);
+                    MainActivity.this.requestPermissions(need.toArray(new String[0]), PERM_REQ);
                 } catch (Exception e) {
                     requestMediaPermissions();
                 }

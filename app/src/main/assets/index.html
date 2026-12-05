@@ -9852,7 +9852,7 @@ body.hd-hidden .app-window { will-change: auto; }
               <div style="font-size:12.5px; font-weight:600;">Floating Apps — Sistem HP</div>
               <div style="font-size:11px; color:var(--text-muted);">Freeform / pop-up bawaan Android (tanpa Shizuku). Cocok jika device support multi-window bebas.</div>
             </div>
-            <div class="win-switch ${localStorage.getItem('hd_float_system')==='1' ? 'on' : ''}" onclick="(function(el){const on=!el.classList.contains('on');localStorage.setItem('hd_float_system',on?'1':'0');el.classList.toggle('on',on);try{showToast(on?'Floating sistem: ON':'Floating sistem: OFF');}catch(_){}})(this)"></div>
+            <div class="win-switch ${localStorage.getItem('hd_float_system')==='1' ? 'on' : ''}" onclick="(function(el){const on=!el.classList.contains('on');localStorage.setItem('hd_float_system',on?'1':'0');el.classList.toggle('on',on);try{if(on&&window.AndroidBridge&&AndroidBridge.enableSystemFreeformSupport)AndroidBridge.enableSystemFreeformSupport();showToast(on?'Floating sistem: ON — buka app dari HyperDesk':'Floating sistem: OFF');}catch(_){}})(this)"></div>
           </div>
           <div class="win-set-card" style="margin:0;">
             <div style="flex:1;min-width:0;">

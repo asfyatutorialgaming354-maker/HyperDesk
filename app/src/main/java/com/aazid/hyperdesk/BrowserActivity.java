@@ -273,4 +273,4 @@ public class BrowserActivity extends Activity {
         } catch (Exception ignored) {}
         super.onDestroy();
     }
-}
+            }

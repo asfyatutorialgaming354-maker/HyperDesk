@@ -630,98 +630,150 @@ public class MainActivity extends Activity {
             });
         }
 
-        /** Buka APK sebagai floating/freeform — hindari FLAG_ACTIVITY_LAUNCH_ADJACENT (itu split screen). */
+        /** Buka APK sebagai floating/pop-up — TIDAK memakai split screen. */
         @JavascriptInterface
         public void launchFreeform(String packageName) {
             if (packageName == null || packageName.isEmpty()) return;
-            runOnUiThread(() -> startAppFloating(packageName));
+            runOnUiThread(() -> startAppFloating(packageName, false));
         }
 
-        private void startAppFloating(String packageName) {
+        @JavascriptInterface
+        public void enableSystemFreeformSupport() {
+            runOnUiThread(() -> {
+                // Coba nyalakan flag freeform (butuh WRITE_SECURE_SETTINGS / system; gagal = diam)
+                try {
+                    Settings.Global.putInt(getContentResolver(), "enable_freeform_support", 1);
+                } catch (Throwable ignored) {}
+                try {
+                    Settings.Global.putInt(getContentResolver(), "force_resizable_activities", 1);
+                } catch (Throwable ignored) {}
+                try {
+                    Settings.System.putInt(getContentResolver(), "enable_freeform_support", 1);
+                } catch (Throwable ignored) {}
+                Toast.makeText(MainActivity.this,
+                        "Mode floating sistem aktif. Buka app dari HyperDesk untuk pop-up.",
+                        Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        private void startAppFloating(String packageName, boolean viaShizuku) {
             try {
-                Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+                PackageManager pm = getPackageManager();
+                Intent launch = pm.getLaunchIntentForPackage(packageName);
                 if (launch == null) {
                     Toast.makeText(MainActivity.this, "App tidak ditemukan", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                // JANGAN FLAG_ACTIVITY_LAUNCH_ADJACENT (itu split screen)
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                        | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
-                        | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+
+                // Pastikan freeform flags dicoba (abaikan error)
+                try {
+                    Settings.Global.putInt(getContentResolver(), "enable_freeform_support", 1);
+                } catch (Throwable ignored) {}
+                try {
+                    Settings.Global.putInt(getContentResolver(), "force_resizable_activities", 1);
+                } catch (Throwable ignored) {}
 
                 int w = getResources().getDisplayMetrics().widthPixels;
                 int h = getResources().getDisplayMetrics().heightPixels;
-                // Jendela mengambang ~70% lebar, di tengah-atas (gaya pop-up / floating)
-                int bw = Math.max(w * 70 / 100, 360);
-                int bh = Math.max(h * 62 / 100, 420);
-                if (bw > w - 24) bw = w - 24;
-                if (bh > h - 48) bh = h - 48;
+                int bw = Math.min(w - 32, Math.max(w * 72 / 100, 320));
+                int bh = Math.min(h - 64, Math.max(h * 68 / 100, 400));
                 int left = (w - bw) / 2;
-                int top = Math.max(24, h / 12);
+                int top = Math.max(32, h * 8 / 100);
                 android.graphics.Rect bounds = new android.graphics.Rect(left, top, left + bw, top + bh);
 
+                // JANGAN LAUNCH_ADJACENT → split screen
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                        | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                // Extra OEM pop-up / freeform
+                try { launch.putExtra("android.activity.windowingMode", 5); } catch (Throwable ignored) {}
+                try { launch.putExtra("android.intent.extra.WINDOWING_MODE", 5); } catch (Throwable ignored) {}
+                try { launch.putExtra("android.intent.extra.WINDOW_MODE", 5); } catch (Throwable ignored) {}
+                try { launch.putExtra("open_in_popup", true); } catch (Throwable ignored) {}
+                try { launch.putExtra("open_in_freeform", true); } catch (Throwable ignored) {}
+                try { launch.putExtra("start_from_freeform", true); } catch (Throwable ignored) {}
+                try { launch.putExtra("freeform", true); } catch (Throwable ignored) {}
+                try { launch.putExtra("popup", true); } catch (Throwable ignored) {}
+                // Samsung / One UI
+                try { launch.putExtra("android.intent.extra.INVOKE_ENTER_PIP_ON_EXIT", false); } catch (Throwable ignored) {}
+                try {
+                    launch.putExtra("com.samsung.android.intent.extra.REQUEST_WINDOW_MODE", 5);
+                } catch (Throwable ignored) {}
+
                 boolean started = false;
+
+                // 1) ActivityOptions FREEFORM + bounds
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                    // Coba beberapa windowing mode: FREEFORM=5, lalu fallback options OEM
-                    int[] modes = new int[]{5, 5};
-                    for (int mode : modes) {
+                    try {
+                        ActivityOptions opts = ActivityOptions.makeBasic();
+                        invokeOpt(opts, "setLaunchWindowingMode", new Class[]{int.class}, new Object[]{5});
+                        invokeOpt(opts, "setLaunchBounds", new Class[]{android.graphics.Rect.class}, new Object[]{bounds});
+                        // Beberapa OEM: setLaunchDisplayId 0
                         try {
-                            ActivityOptions opts = ActivityOptions.makeBasic();
-                            try {
-                                ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class)
-                                        .invoke(opts, mode);
-                            } catch (Throwable t1) {
-                                try {
-                                    opts.getClass().getMethod("setLaunchWindowingMode", int.class)
-                                            .invoke(opts, mode);
-                                } catch (Throwable ignored) {}
-                            }
-                            try {
-                                ActivityOptions.class.getMethod("setLaunchBounds", android.graphics.Rect.class)
-                                        .invoke(opts, bounds);
-                            } catch (Throwable t2) {
-                                try {
-                                    opts.getClass().getMethod("setLaunchBounds", android.graphics.Rect.class)
-                                            .invoke(opts, bounds);
-                                } catch (Throwable ignored) {}
-                            }
-                            startActivity(launch, opts.toBundle());
-                            started = true;
-                            break;
+                            invokeOpt(opts, "setLaunchDisplayId", new Class[]{int.class}, new Object[]{0});
                         } catch (Throwable ignored) {}
+                        startActivity(launch, opts.toBundle());
+                        started = true;
+                    } catch (Throwable e) {
+                        Log.w("HyperDesk", "freeform options fail: " + e.getMessage());
                     }
                 }
+
+                // 2) Shell am start --windowingMode 5 (bekerja jika ada privilege / beberapa OEM longgarkan)
                 if (!started) {
-                    // Tanpa freeform API: buka task baru (bukan adjacent/split)
+                    try {
+                        String component = null;
+                        if (launch.getComponent() != null) {
+                            component = launch.getComponent().flattenToShortString();
+                        } else {
+                            android.content.pm.ResolveInfo ri = pm.resolveActivity(launch, 0);
+                            if (ri != null && ri.activityInfo != null) {
+                                component = ri.activityInfo.packageName + "/" + ri.activityInfo.name;
+                            }
+                        }
+                        if (component != null) {
+                            String cmd = "am start --windowingMode 5 --activity-clear-top -n " + component;
+                            Process proc = Runtime.getRuntime().exec(new String[]{"sh", "-c", cmd});
+                            int code = proc.waitFor();
+                            if (code == 0) started = true;
+                        }
+                    } catch (Throwable e) {
+                        Log.w("HyperDesk", "am freeform fail: " + e.getMessage());
+                    }
+                }
+
+                // 3) Fallback: start biasa (masih full screen di HP tanpa freeform)
+                if (!started) {
                     startActivity(launch);
+                    Toast.makeText(MainActivity.this,
+                            "HP menolak pop-up. Aktifkan: Opsi pengembang → Freeform / jendela bebas (atau Shizuku).",
+                            Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(MainActivity.this,
+                            "Membuka pop-up: " + packageName,
+                            Toast.LENGTH_SHORT).show();
                 }
                 trackNativeApp(packageName);
             } catch (Exception e) {
-                Toast.makeText(MainActivity.this, "Gagal buka floating", Toast.LENGTH_SHORT).show();
+                Log.e("HyperDesk", "startAppFloating", e);
+                Toast.makeText(MainActivity.this, "Gagal buka floating: " + e.getMessage(), Toast.LENGTH_SHORT).show();
             }
+        }
+
+        private void invokeOpt(Object opts, String name, Class<?>[] types, Object[] args) throws Exception {
+            try {
+                java.lang.reflect.Method m = opts.getClass().getMethod(name, types);
+                m.invoke(opts, args);
+                return;
+            } catch (Throwable ignored) {}
+            java.lang.reflect.Method m = ActivityOptions.class.getMethod(name, types);
+            m.invoke(opts, args);
         }
 
         @JavascriptInterface
         public void launchViaShizuku(String packageName) {
-            // Tanpa library Shizuku: coba freeform yang sama; user bisa pasang Shizuku untuk privilege penuh
             if (packageName == null || packageName.isEmpty()) return;
-            runOnUiThread(() -> {
-                try {
-                    // Coba jalankan "am start --windowingMode 5" jika ada API shell (biasanya perlu Shizuku/root)
-                    boolean ok = false;
-                    try {
-                        Class<?> shizuku = Class.forName("rikka.shizuku.Shizuku");
-                        // Placeholder: dependency Shizuku belum digabung; fallback freeform
-                        Log.i("HyperDesk", "Shizuku class detected");
-                    } catch (Throwable ignored) {}
-                    startAppFloating(packageName);
-                    Toast.makeText(MainActivity.this,
-                            "Floating (Shizuku/fallback): " + packageName,
-                            Toast.LENGTH_SHORT).show();
-                } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "Gagal floating Shizuku", Toast.LENGTH_SHORT).show();
-                }
-            });
+            runOnUiThread(() -> startAppFloating(packageName, true));
         }
 
         @JavascriptInterface

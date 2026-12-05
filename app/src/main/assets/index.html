@@ -397,7 +397,7 @@ body.has-video-wall #wallpaper-video {
     --lock-font: "Segoe UI", system-ui, sans-serif;
     --lock-time-weight: 200;
     --lock-time-spacing: -2px;
-    --lock-time-size: clamp(4.2rem, 11vw, 6.8rem);
+    --lock-time-size: clamp(5.8rem, 16vw, 8.6rem);
   }
   .lock-clock-wrap .lock-time {
     font-family: var(--lock-font);
@@ -452,7 +452,7 @@ body.has-video-wall #wallpaper-video {
   body.lock-font-bold .lock-clock-wrap { --lock-font: "Segoe UI", system-ui, sans-serif; --lock-time-weight: 700; --lock-time-spacing: -1px; }
   body.lock-font-mono .lock-clock-wrap { --lock-font: "Cascadia Code", "Consolas", "Courier New", monospace; --lock-time-weight: 500; --lock-time-spacing: 0px; --lock-time-size: clamp(3.4rem, 9vw, 5.4rem); }
   body.lock-font-display .lock-clock-wrap { --lock-font: Impact, "Arial Black", system-ui, sans-serif; --lock-time-weight: 400; --lock-time-spacing: 1px; --lock-time-size: clamp(4rem, 10.5vw, 6.2rem); }
-  body.lock-font-rounded .lock-clock-wrap { --lock-font: "Trebuchet MS", "Segoe UI", sans-serif; --lock-time-weight: 600; --lock-time-spacing: -1px; }
+  body.lock-font-rounded .lock-clock-wrap { --lock-font: "Segoe UI", system-ui, -apple-system, sans-serif; --lock-time-weight: 800; --lock-time-spacing: -3px; --lock-time-size: clamp(5.8rem, 16vw, 8.8rem); }
   body.lock-font-gaming .lock-clock-wrap { --lock-font: Impact, "Arial Black", "Segoe UI", sans-serif; --lock-time-weight: 400; --lock-time-spacing: 2px; --lock-time-size: clamp(4.1rem, 11vw, 6.5rem); }
   body.lock-font-premium .lock-clock-wrap { --lock-font: "Segoe UI", system-ui, sans-serif; --lock-time-weight: 300; --lock-time-spacing: 4px; --lock-time-size: clamp(3.6rem, 9.5vw, 5.8rem); }
   /* Manual color mode overrides adaptive */
@@ -473,11 +473,13 @@ body.has-video-wall #wallpaper-video {
   }
 
   .lock-time {
-    font-size: clamp(4.2rem, 11vw, 6.8rem);
+    font-size: clamp(5.8rem, 16vw, 8.6rem);
     font-weight: 200;
-    letter-spacing: -2px;
-    line-height: 0.95;
+    letter-spacing: -4px;
+    line-height: 1.05;
     color: #ffffff;
+    transform: scaleY(1.12) scaleX(0.98);
+    transform-origin: left top;
   }
 
   .lock-date {
@@ -2631,13 +2633,13 @@ body:not(.state-desktop) #hd-v3-filemanager {
   color: #f8fafc;
 }
 #hd-v3-notifications {
-  /* Sama lebar kapsul pojok kanan bawah (.tray-capsule) */
+  /* Lebih lebar dari tray agar tombol & ikon tidak gepeng */
   left: auto !important;
   right: 10px !important;
   bottom: max(50px, calc(env(safe-area-inset-bottom) + 48px)) !important;
-  width: 186px !important;
-  min-width: 186px !important;
-  max-width: 186px !important;
+  width: min(260px, calc(100vw - 24px)) !important;
+  min-width: 200px !important;
+  max-width: min(280px, calc(100vw - 20px)) !important;
   max-height: min(42vh, 320px) !important;
   height: auto !important;
   border-radius: 14px !important;
@@ -2785,7 +2787,7 @@ body:not(.state-desktop) #hd-v3-filemanager {
 @media (max-width: 520px) {
   .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; justify-items: start !important; }
   .hd-v3-panel { width: calc(100vw - 24px); }
-#hd-v3-notifications.hd-v3-panel, #hd-v3-notifications { width: 186px !important; max-width: 186px !important; min-width: 186px !important; }
+#hd-v3-notifications.hd-v3-panel, #hd-v3-notifications { width: min(260px, calc(100vw - 24px)) !important; max-width: min(280px, calc(100vw - 20px)) !important; min-width: 200px !important; }
 }
 
 
@@ -3413,6 +3415,181 @@ body.hd-keyboard-open .app-window { transform:none!important; }
 }
 
 
+
+
+/* ===== FIX notifikasi panel: skala dalam agar tidak gepeng, ikon kotak ===== */
+#hd-v3-notifications.hd-v3-panel,
+#hd-v3-notifications {
+  width: min(260px, calc(100vw - 24px)) !important;
+  min-width: 200px !important;
+  max-width: min(280px, calc(100vw - 20px)) !important;
+  right: 10px !important;
+  left: auto !important;
+  padding: 8px !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  max-height: min(48vh, 380px) !important;
+  box-sizing: border-box !important;
+}
+#hd-v3-notifications header {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  flex-wrap: nowrap !important;
+}
+#hd-v3-notifications header b {
+  font-size: 11px !important;
+  width: 100% !important;
+  line-height: 1.2 !important;
+}
+#hd-v3-notifications header div {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 1fr auto !important;
+  gap: 3px !important;
+  width: 100% !important;
+  flex-wrap: nowrap !important;
+}
+#hd-v3-notifications header button {
+  padding: 4px 3px !important;
+  font-size: 8px !important;
+  line-height: 1.15 !important;
+  border-radius: 6px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+#hd-v3-notifications #hd-v3-notif-list {
+  gap: 5px !important;
+  min-height: 48px !important;
+  max-height: min(34vh, 260px) !important;
+  overflow-y: auto !important;
+}
+#hd-v3-notifications .hd-v3-notif {
+  padding: 6px 7px !important;
+  border-radius: 9px !important;
+  gap: 7px !important;
+  align-items: center !important;
+}
+/* Ikon notifikasi selalu kotak 24x24, tidak gepeng */
+#hd-v3-notifications .hd-v3-notif > div:first-child,
+#hd-v3-notifications .hd-v3-notif .hd-notif-icon {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  max-width: 24px !important;
+  max-height: 24px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 7px !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#hd-v3-notifications .hd-v3-notif img,
+#hd-v3-notifications .hd-v3-notif svg {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  aspect-ratio: 1 / 1 !important;
+  display: block !important;
+}
+#hd-v3-notifications .hd-v3-notif b { font-size: 10.5px !important; font-weight: 650 !important; }
+#hd-v3-notifications .hd-v3-notif p { font-size: 9.5px !important; margin-top: 1px !important; }
+#hd-v3-notifications .hd-v3-notif time { font-size: 8px !important; }
+#hd-v3-notifications small,
+#hd-v3-notifications .hd-v3-empty,
+#hd-v3-notifications .hd-notif-sticky-tip,
+#hd-v3-notifications .hd-notif-tip {
+  font-size: 8.5px !important;
+  line-height: 1.35 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+@media (max-width: 900px) {
+  #hd-v3-notifications.hd-v3-panel,
+  #hd-v3-notifications {
+    width: min(260px, calc(100vw - 24px)) !important;
+    min-width: 200px !important;
+    max-width: min(280px, calc(100vw - 20px)) !important;
+  }
+}
+@media (max-width: 520px) {
+  #hd-v3-notifications.hd-v3-panel,
+  #hd-v3-notifications {
+    width: min(260px, calc(100vw - 24px)) !important;
+    min-width: 180px !important;
+  }
+}
+
+/* ===== FIX v4.84: Start menu icons square & tidak gepeng ===== */
+#menu-grid.app-grid,
+.app-grid#menu-grid {
+  justify-items: center !important;
+  align-content: start !important;
+  gap: 6px 2px !important;
+  padding: 4px 4px 10px 4px !important;
+}
+#menu-grid .desktop-icon {
+  width: 62px !important;
+  height: auto !important;
+  min-height: 70px !important;
+  max-width: 68px !important;
+  padding: 3px 2px !important;
+  gap: 3px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  box-sizing: border-box !important;
+}
+#menu-grid .icon-box {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 10px !important;
+  flex: 0 0 36px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+#menu-grid .icon-box img,
+#menu-grid .icon-box svg,
+#menu-grid .icon-box .hd-app-icon-image,
+#menu-grid .desktop-icon img,
+#menu-grid .desktop-icon svg {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  aspect-ratio: 1 / 1 !important;
+  display: block !important;
+  flex: none !important;
+  transform: none !important;
+}
+#menu-grid .icon-label {
+  font-size: 9.5px !important;
+  line-height: 1.15 !important;
+  max-height: 24px !important;
+  width: 100% !important;
+  text-align: center !important;
+}
+
 /* v4.58: stabilitas ikon lintas perangkat/WebView */
 .icon-box img, .desktop-icon img, #menu-grid img, .dock-app-btn img, .app-icon img, .hd-app-icon-image {
   display:block; max-width:100%; max-height:100%; width:100%; height:100%; object-fit:contain;
@@ -3510,6 +3687,13 @@ body.hd-keyboard-open .app-window { transform:none!important; }
 .hdt-mode-btn.cpp.active{background:#00599c;border-color:#659ad2}
 .hdt-cpp-wrap{display:none !important;flex:1;min-height:0;flex-direction:column}
 .hdt-root.hdt-mode-cpp .hdt-cpp-wrap{display:flex !important}
+.hdt-root.hdt-mode-py .hdt-py-wrap{display:flex !important}
+.hdt-root.hdt-mode-py .hdt-cmd-wrap{display:none !important}
+.hdt-root.hdt-mode-py .hdt-cpp-wrap{display:none !important}
+.hdt-root.hdt-mode-cpp .hdt-py-wrap{display:none !important}
+.hdt-py-wrap{display:none;flex-direction:column;flex:1;min-height:0;gap:8px;padding:8px}
+.hdt-mode-btn.py{border-color:#3776ab33}
+.hdt-mode-btn.py.active{background:#3776ab;color:#fff}
 .hdt-root.hdt-mode-cpp .hdt-cmd-wrap{display:none !important}
 .hdt-root{min-height:100%;height:100%}
 .hdt-root.hdt-mode-cpp{background:#0c0c0c}
@@ -3701,6 +3885,349 @@ body.light-wallpaper #aaz-start-btn {
   #main-app-dock.symmetrical-center-dock {width:42px !important;min-width:42px !important;height:42px !important;}
   #main-app-dock.symmetrical-center-dock.has-apps {max-width:calc(100vw - 170px) !important;}
 }
+</style>
+
+<style id="hd-notif-lockstyle">
+/* ===== Panel notifikasi desktop = gaya lock screen (NOTIFIKASI REAL-TIME) ===== */
+#hd-v3-notifications.hd-notif-lockstyle,
+#hd-v3-notifications.hd-v3-panel.hd-notif-lockstyle,
+#hd-v3-notifications {
+  width: 200px !important;
+  min-width: 186px !important;
+  max-width: 220px !important;
+  right: 10px !important;
+  left: auto !important;
+  bottom: max(50px, calc(env(safe-area-inset-bottom) + 48px)) !important;
+  padding: 7px 8px !important;
+  gap: 5px !important;
+  border-radius: 14px !important;
+  max-height: min(48vh, 340px) !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 12px 32px rgba(0,0,0,.45) !important;
+  display: none;
+  flex-direction: column !important;
+}
+#hd-v3-notifications.hd-notif-lockstyle .hd-desk-notif-head,
+#hd-v3-notifications .notif-header.hd-desk-notif-head {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  font-size: 9.5px !important;
+  color: var(--text-muted) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.3px !important;
+  width: 100% !important;
+  flex-direction: row !important;
+  gap: 4px !important;
+}
+#hd-v3-notifications .hd-desk-notif-head span:first-child {
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+/* Sembunyikan header lama & tip panjang */
+#hd-v3-notifications.hd-notif-lockstyle > header,
+#hd-v3-notifications.hd-notif-lockstyle > small,
+#hd-v3-notifications .hd-notif-sticky-tip,
+#hd-v3-notifications .hd-notif-tip {
+  display: none !important;
+}
+#hd-v3-notifications #hd-v3-notif-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  max-height: min(38vh, 280px) !important;
+  overflow-y: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+/* Baris notifikasi = gaya lock (ikon + judul + teks) */
+#hd-v3-notifications .notif-item.hd-rt-row,
+#hd-v3-notifications .hd-rt-row {
+  background: rgba(255,255,255,0.06) !important;
+  border-radius: 8px !important;
+  padding: 6px 7px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 7px !important;
+  cursor: pointer !important;
+  border: 1px solid transparent !important;
+}
+#hd-v3-notifications .hd-rt-row:active,
+#hd-v3-notifications .hd-rt-row:hover {
+  background: rgba(56,189,248,0.12) !important;
+  border-color: rgba(56,189,248,0.28) !important;
+}
+#hd-v3-notifications .hd-rt-ico {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  border-radius: 6px !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#hd-v3-notifications .hd-rt-ico img,
+#hd-v3-notifications .hd-rt-ico svg {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block !important;
+}
+#hd-v3-notifications .hd-rt-body {
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+#hd-v3-notifications .hd-rt-body strong {
+  display: block !important;
+  font-size: 11px !important;
+  color: #fff !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font-weight: 650 !important;
+}
+#hd-v3-notifications .hd-rt-body span {
+  display: block !important;
+  font-size: 10px !important;
+  color: var(--text-muted) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+</style>
+<style id="hd-lock-glass-clock">
+/* ===== Lock clock seperti referensi: JUMBO + sedikit melebar ke bawah ===== */
+.lock-clock-wrap {
+  --lock-time-color: #f8fafc !important;
+  --lock-date-color: rgba(248, 250, 252, 0.9) !important;
+  --lock-month-color: rgba(248, 250, 252, 0.9) !important;
+  --lock-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  --lock-time-weight: 200 !important;
+  --lock-time-spacing: -4px !important;
+  /* Lebih besar dari sebelumnya — mendominasi kiri atas */
+  --lock-time-size: clamp(5.8rem, 16vw, 8.6rem) !important;
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.5) !important;
+  margin-top: clamp(6px, 1.5vh, 18px) !important;
+}
+.lock-clock-wrap .lock-time,
+#lock-time.lock-time {
+  font-family: var(--lock-font) !important;
+  font-weight: 200 !important;
+  font-size: var(--lock-time-size) !important;
+  letter-spacing: -4px !important;
+  /* Tinggi baris longgar + scaleY biar digit “melebar ke bawah” */
+  line-height: 1.05 !important;
+  color: #f8fafc !important;
+  text-shadow: 0 3px 22px rgba(0,0,0,0.45) !important;
+  display: block !important;
+  transform: scaleY(1.12) scaleX(0.98) !important;
+  transform-origin: left top !important;
+  margin-bottom: 0.15em !important;
+  padding-bottom: 0.06em !important;
+}
+/* Tanggal satu baris: 2 DESEMBER 2026 */
+.lock-date-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+  flex-wrap: nowrap !important;
+}
+.lock-clock-wrap .lock-date,
+.lock-clock-wrap .lock-month,
+.lock-clock-wrap .lock-year,
+#lock-date, #lock-month, #lock-year {
+  font-size: clamp(0.95rem, 2.4vw, 1.2rem) !important;
+  font-weight: 500 !important;
+  letter-spacing: 1.5px !important;
+  text-transform: uppercase !important;
+  color: rgba(248, 250, 252, 0.88) !important;
+  margin: 0 !important;
+  line-height: 1.2 !important;
+  text-shadow: 0 1px 10px rgba(0,0,0,0.35) !important;
+}
+/* Kapsul notifikasi lock — glass transparan */
+.lock-notif-card {
+  background: rgba(18, 24, 40, 0.38) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+.lock-notif-card .notif-item,
+.lock-notif-card .hd-rt-row {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+/* Status capsule (ikon + baterai) — glass transparan */
+.status-capsule {
+  background: rgba(18, 24, 40, 0.36) !important;
+  backdrop-filter: blur(26px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+.status-capsule .bat-chip,
+.bat-chip {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #f1f5f9 !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12) !important;
+}
+/* Panel notifikasi desktop juga glass */
+#hd-v3-notifications.hd-notif-lockstyle,
+#hd-v3-notifications {
+  background: rgba(18, 24, 40, 0.42) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+body.no-blur .status-capsule,
+body.no-blur .lock-notif-card,
+body.no-blur #hd-v3-notifications {
+  background: rgba(14, 20, 34, 0.92) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Audiowide&family=Permanent+Marker&family=Black+Ops+One&family=UnifrakturCook:wght@700&family=Playfair+Display:wght@500;700&family=Cormorant+Garamond:wght@500;600&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style id="hd-lock-font-presets">
+/* Tipis → Lordish Blackletter */
+body.lock-font-thin .lock-clock-wrap {
+  --lock-font: "UnifrakturCook","Old English Text MT",Georgia,serif !important;
+  --lock-time-weight: 700 !important;
+  --lock-time-spacing: 1px !important;
+  --lock-time-size: clamp(4.4rem, 12vw, 7rem) !important;
+}
+body.lock-font-thin .lock-time {
+  font-family: var(--lock-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  transform: scaleY(1.08) !important;
+  transform-origin: left top !important;
+}
+/* Mono → Hunter brush/grunge */
+body.lock-font-mono .lock-clock-wrap {
+  --lock-font: "Permanent Marker","Black Ops One",Impact,system-ui,sans-serif !important;
+  --lock-time-weight: 400 !important;
+  --lock-time-spacing: 1px !important;
+  --lock-time-size: clamp(4rem, 12vw, 7.2rem) !important;
+}
+body.lock-font-mono .lock-time {
+  font-family: var(--lock-font) !important;
+  transform: skewX(-2deg) scaleY(1.06) !important;
+  transform-origin: left center !important;
+  text-shadow: 0 2px 0 rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.35) !important;
+}
+/* Gaming → Aqume modern geometric */
+body.lock-font-gaming .lock-clock-wrap {
+  --lock-font: "Exo 2","Orbitron",system-ui,sans-serif !important;
+  --lock-time-weight: 700 !important;
+  --lock-time-spacing: 4px !important;
+  --lock-time-size: clamp(4.6rem, 13vw, 7.6rem) !important;
+}
+body.lock-font-gaming .lock-time {
+  font-family: var(--lock-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase !important;
+  transform: scaleY(1.1) !important;
+  transform-origin: left top !important;
+}
+/* Premium → Cyber futuristic */
+body.lock-font-premium .lock-clock-wrap {
+  --lock-font: "Orbitron","Audiowide",system-ui,sans-serif !important;
+  --lock-time-weight: 700 !important;
+  --lock-time-spacing: 3px !important;
+  --lock-time-size: clamp(4.2rem, 12vw, 7rem) !important;
+}
+body.lock-font-premium .lock-time {
+  font-family: var(--lock-font) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  text-shadow: 0 0 12px rgba(56,189,248,.35), 0 2px 10px rgba(0,0,0,.4) !important;
+}
+/* Display + Elegan / Elegan+ → Vintage elegant serif */
+body.lock-font-display .lock-clock-wrap,
+body.lock-font-elegant .lock-clock-wrap {
+  --lock-font: "Playfair Display","Cormorant Garamond",Georgia,"Times New Roman",serif !important;
+  --lock-time-weight: 700 !important;
+  --lock-time-spacing: 0.5px !important;
+  --lock-time-size: clamp(4.2rem, 12vw, 7rem) !important;
+}
+body.lock-font-display .lock-time,
+body.lock-font-elegant .lock-time {
+  font-family: var(--lock-font) !important;
+  font-weight: 700 !important;
+  font-style: italic !important;
+  letter-spacing: 0.5px !important;
+  transform: scaleY(1.06) !important;
+  transform-origin: left top !important;
+}
+
+/* Rounded → tebal, memanjang ke bawah + glass (seperti referensi jam besar) */
+body.lock-font-rounded .lock-clock-wrap {
+  --lock-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif !important;
+  --lock-time-weight: 800 !important;
+  --lock-time-spacing: -3px !important;
+  --lock-time-size: clamp(5.8rem, 16vw, 8.8rem) !important;
+}
+body.lock-font-rounded .lock-time {
+  font-family: var(--lock-font) !important;
+  font-weight: 800 !important;
+  font-size: var(--lock-time-size) !important;
+  letter-spacing: -3px !important;
+  line-height: 0.9 !important;
+  transform: scaleY(1.18) !important;
+  transform-origin: left top !important;
+  /* Glass effect */
+  background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.72) 45%, rgba(200,210,230,0.55) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(255,255,255,0.25)) drop-shadow(0 10px 24px rgba(0,0,0,0.45));
+  text-shadow: none !important;
+}
+body.lock-font-rounded .lock-date,
+body.lock-font-rounded .lock-month,
+body.lock-font-rounded .lock-year {
+  font-weight: 600 !important;
+  letter-spacing: 0.5px !important;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.45) !important;
+}
+body.lock-font-rounded.lock-color-manual .lock-time,
+body.lock-font-rounded body.lock-color-manual .lock-time {
+  /* manual solid color: keep weight/stretch, drop gradient fill */
+  background: none !important;
+  -webkit-text-fill-color: var(--lock-time-color) !important;
+  color: var(--lock-time-color) !important;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.4));
+}
+</style>
+<style id="hd-perf-opt">
+#desktop-icons .desktop-icon { content-visibility: auto; contain-intrinsic-size: 70px 88px; }
+.app-window { contain: layout style; }
+#start-menu, #quick-panel, #network-panel, #hd-v3-notifications { contain: layout style paint; }
+body.hd-hidden #wallpaper-video { animation-play-state: paused !important; }
+body.hd-hidden .app-window { will-change: auto; }
 </style>
 
 </head>
@@ -3966,14 +4493,15 @@ body.light-wallpaper #aaz-start-btn {
 </section>
 
 
-<div id="hd-v3-notifications" class="hd-v3-panel">
-  <header><b>Notifikasi perangkat</b><div>
-    <button onclick="hdRequestNotificationAccess()" title="Notification Listener — baca notifikasi WA dll">Akses Listener</button>
-    <button onclick="hdOpenAppPermissionSettings()" title="Izin app (Foto, Notifikasi POST)">Izin App</button>
-    <button onclick="hdClearNotifications()">Hapus semua</button>
-    <button onclick="hdToggleNotifications()">×</button>
-  </div></header>
-  <div id="hd-v3-notif-list"><p class="hd-v3-empty">Aktifkan <b>Akses notifikasi (Notification Listener)</b> untuk HyperDesk agar chat WA/Pinterest muncul di sini. Ini berbeda dari saklar "Tampilkan notifikasi" di info aplikasi.</p></div>
+<div id="hd-v3-notifications" class="hd-v3-panel hd-notif-lockstyle">
+  <div class="notif-header hd-desk-notif-head">
+    <span>NOTIFIKASI REAL-TIME</span>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span style="cursor:pointer;color:#38bdf8;" onclick="event.stopPropagation();hdRequestNotificationAccess()" title="Akses notifikasi HP">Izin</span>
+      <span style="cursor:pointer;color:var(--accent);" onclick="event.stopPropagation();hdToggleNotifications()">Tutup</span>
+    </div>
+  </div>
+  <div id="hd-v3-notif-list"><div class="notif-item" style="padding:6px 8px;"><strong style="font-size:11px;">Belum ada notifikasi baru</strong><span style="font-size:10px;">Ketuk Izin jika akses notifikasi HP belum aktif</span></div></div>
   <small>Setelan HP → Notifikasi → Akses notifikasi / Notification access → nyalakan <b>HyperDesk OS</b>. Saklar "Tampilkan notifikasi" di info app hanya untuk notifikasi milik HyperDesk sendiri.</small>
 </div>
 
@@ -4930,6 +5458,27 @@ body.light-wallpaper #aaz-start-btn {
     if (winId) renderSettingsTab(winId, tab);
   }
 
+
+  // ===== FIX: jangan boot ulang ke lockscreen setelah pindah APK / resume =====
+  function hdTryResumeDesktopSession() {
+    try {
+      const prefer = localStorage.getItem('hd_prefer_desktop') === '1';
+      const sess = sessionStorage.getItem('hd_unlocked') === '1';
+      const ts = parseInt(localStorage.getItem('hd_last_desktop_ts') || '0', 10);
+      const fresh = ts && (Date.now() - ts) < 6 * 60 * 60 * 1000; // 6 jam
+      if ((prefer || sess) && fresh) {
+        document.body.className = 'state-desktop';
+        try { sessionStorage.setItem('hd_unlocked', '1'); } catch(_){}
+        setTimeout(() => { try { clampAllIconsToViewport(); } catch(_){} }, 40);
+        setTimeout(() => { try { if (typeof hdEnsureWallVideoPlay === 'function') hdEnsureWallVideoPlay(true); } catch(_){} }, 80);
+        setTimeout(() => { try { if (typeof hdEnsureWallVideoPlay === 'function') hdEnsureWallVideoPlay(true); } catch(_){} }, 500);
+        setTimeout(() => { try { if (typeof hdEnsureWallVideoPlay === 'function') hdEnsureWallVideoPlay(true); } catch(_){} }, 1500);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   function init() {
     const hideBoot = () => {
       try {
@@ -5013,6 +5562,7 @@ body.light-wallpaper #aaz-start-btn {
  });
     safe(() => ensureInitialAppPositions());
     safe(() => renderDesktop());
+    safe(() => { try { hdTryResumeDesktopSession(); } catch(_){} });
     safe(() => renderConnectivityUI());
     safe(() => updateAllClocks());
     // Jam: update tiap detik hanya saat tab terlihat (hemat baterai / CPU)
@@ -5938,14 +6488,14 @@ body.light-wallpaper #aaz-start-btn {
       color = '#' + color[1]+color[1]+color[2]+color[2]+color[3]+color[3];
     }
     const fontMap = {
-      thin: { family: '"Segoe UI Light","Segoe UI",system-ui,sans-serif', weight: '200', spacing: '-2px', size: 'clamp(4.2rem,11vw,6.8rem)' },
-      elegant: { family: 'Georgia,"Times New Roman",serif', weight: '400', spacing: '0.5px', size: 'clamp(3.5rem,9.2vw,5.6rem)' },
+      thin: { family: '"UnifrakturCook","Old English Text MT",Georgia,serif', weight: '700', spacing: '1px', size: 'clamp(4.4rem,12vw,7rem)' },
+      elegant: { family: '"Playfair Display","Cormorant Garamond",Georgia,serif', weight: '700', spacing: '0.5px', size: 'clamp(4.2rem,12vw,7rem)' },
       bold: { family: '"Segoe UI",system-ui,sans-serif', weight: '700', spacing: '-1px', size: 'clamp(4rem,10.5vw,6.2rem)' },
-      mono: { family: 'Consolas,"Courier New",monospace', weight: '500', spacing: '0px', size: 'clamp(3.4rem,9vw,5.4rem)' },
-      display: { family: 'Impact,"Arial Black",system-ui,sans-serif', weight: '400', spacing: '1px', size: 'clamp(4rem,10.5vw,6.2rem)' },
-      rounded: { family: '"Trebuchet MS","Segoe UI",sans-serif', weight: '600', spacing: '-1px', size: 'clamp(3.8rem,10vw,6rem)' },
-      gaming: { family: 'Impact,"Arial Black","Segoe UI",sans-serif', weight: '400', spacing: '2px', size: 'clamp(4.1rem,11vw,6.5rem)' },
-      premium: { family: '"Segoe UI",system-ui,-apple-system,sans-serif', weight: '300', spacing: '4px', size: 'clamp(3.6rem,9.5vw,5.8rem)' }
+      mono: { family: '"Permanent Marker","Black Ops One",Impact,system-ui,sans-serif', weight: '400', spacing: '1px', size: 'clamp(4rem,12vw,7.2rem)' },
+      display: { family: '"Playfair Display","Cormorant Garamond",Georgia,serif', weight: '700', spacing: '0.5px', size: 'clamp(4.2rem,12vw,7rem)' },
+      rounded: { family: '"Segoe UI",system-ui,-apple-system,sans-serif', weight: '800', spacing: '-3px', size: 'clamp(5.8rem,16vw,8.8rem)' },
+      gaming: { family: '"Exo 2","Orbitron",system-ui,sans-serif', weight: '700', spacing: '4px', size: 'clamp(4.6rem,13vw,7.6rem)' },
+      premium: { family: '"Orbitron","Audiowide",system-ui,sans-serif', weight: '700', spacing: '3px', size: 'clamp(4.2rem,12vw,7rem)' }
     };
     const f = fontMap[font] || fontMap.thin;
     ['lock-font-thin','lock-font-elegant','lock-font-bold','lock-font-mono','lock-font-display','lock-font-rounded','lock-font-gaming','lock-font-premium'].forEach(c => document.body.classList.remove(c));
@@ -6106,6 +6656,10 @@ body.light-wallpaper #aaz-start-btn {
   /* ================= STATE NAVIGATION & PIN KEYPAD ================= */
   function goToLock() {
     document.body.className = 'state-lock';
+    try {
+      sessionStorage.removeItem('hd_unlocked');
+      localStorage.setItem('hd_prefer_desktop', '0');
+    } catch(_){}
     clearInlineBlur();
     closeAllPopovers();
     setTimeout(() => { try { hdEnsureWallVideoPlay(true); } catch(_){} }, 80);
@@ -6228,11 +6782,17 @@ body.light-wallpaper #aaz-start-btn {
     if (savedPass === '' || inp.value === savedPass) {
       hint.classList.remove('error');
       document.body.className = 'state-desktop';
+      try {
+        sessionStorage.setItem('hd_unlocked', '1');
+        localStorage.setItem('hd_last_desktop_ts', String(Date.now()));
+        localStorage.setItem('hd_prefer_desktop', '1');
+      } catch(_){}
       inp.blur();
       clampAllIconsToViewport();
       renderDesktop();
       setTimeout(() => { try { hdEnsureWallVideoPlay(true); } catch(_){} }, 60);
       setTimeout(() => { try { hdEnsureWallVideoPlay(true); } catch(_){} }, 400);
+      setTimeout(() => { try { hdEnsureWallVideoPlay(true); } catch(_){} }, 1200);
     } else {
       hint.textContent = 'Kode salah! Ketik atau ketuk angka (default: ' + savedPass + ')';
       hint.classList.add('error');
@@ -6371,16 +6931,44 @@ body.light-wallpaper #aaz-start-btn {
   }
 
   function openAndroidSystemSettings(action) {
-    if (window.AndroidBridge && typeof window.AndroidBridge.openSystemAction === 'function') {
-      window.AndroidBridge.openSystemAction(action);
-      return;
-    }
-    const link = document.createElement('a');
-    link.href = `intent:#Intent;action=${action};end`;
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    const b = window.AndroidBridge || window.AndroidAPI;
+    // Map action panjang → method bridge / short key
+    const map = {
+      'android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS': 'notifications',
+      'android.settings.NOTIFICATION_LISTENER_SETTINGS': 'notifications',
+      'android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION': 'all_files',
+      'android.settings.MANAGE_APP_ALL_FILES_ACCESS_PERMISSION': 'all_files',
+      'android.settings.HOME_SETTINGS': 'home',
+      'android.settings.APPLICATION_DETAILS_SETTINGS': 'app'
+    };
+    const key = map[action] || action;
+    try {
+      if (b) {
+        if (key === 'notifications' && typeof b.openNotificationAccessSettings === 'function') {
+          b.openNotificationAccessSettings(); return;
+        }
+        if (key === 'all_files' && typeof b.openAllFilesAccessSettings === 'function') {
+          b.openAllFilesAccessSettings(); return;
+        }
+        if (key === 'home' && typeof b.openDefaultLauncherSettings === 'function') {
+          b.openDefaultLauncherSettings(); return;
+        }
+        if (key === 'app' && typeof b.openAppSettings === 'function') {
+          b.openAppSettings(); return;
+        }
+        if (typeof b.openSystemAction === 'function') {
+          b.openSystemAction(key); return;
+        }
+      }
+    } catch (e) { console.warn(e); }
+    try {
+      const link = document.createElement('a');
+      link.href = 'intent:#Intent;action=' + String(action || 'android.settings.SETTINGS') + ';end';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (_) {}
   }
 
   function renderConnectivityUI() {
@@ -6459,6 +7047,7 @@ body.light-wallpaper #aaz-start-btn {
     const ld = document.getElementById('lock-date');
     const lm = document.getElementById('lock-month');
     if (lt) lt.textContent = timeStr;
+    // Format referensi: 2 DESEMBER 2026 (hari + bulan + tahun)
     if (ld) ld.textContent = String(day);
     if (lm) lm.textContent = monthsFull[now.getMonth()];
     const ly = document.getElementById('lock-year');
@@ -7443,6 +8032,21 @@ body.light-wallpaper #aaz-start-btn {
     if (typeof hdTrackNativeApp === 'function') hdTrackNativeApp(pkg, appName);
 
     const bridge = window.AndroidBridge || window.AndroidAPI || null;
+    const mode = (window.hdMultitaskMode || localStorage.getItem('hd_multitask_mode') || 'system');
+
+    // Mode HyperDesk/Shizuku: coba freeform dulu
+    if (mode === 'hyperdesk' && bridge) {
+      for (const fn of ['launchFreeform', 'launchAppFreeform', 'launchViaShizuku']) {
+        if (typeof bridge[fn] === 'function') {
+          try {
+            bridge[fn](pkg);
+            showToast('Freeform: ' + (appName || pkg));
+            return true;
+          } catch (_) {}
+        }
+      }
+    }
+
     const tryBridgeFns = [
       'launchApp', 'openApp', 'startApp', 'openPackage', 'launchPackage',
       'startActivity', 'openApplication', 'runApp'
@@ -9044,15 +9648,15 @@ body.light-wallpaper #aaz-start-btn {
           <div style="font-size:10.5px;color:var(--text-muted);margin-bottom:8px;">Gaya font & warna jam, tanggal, bulan. Mode otomatis menyesuaikan wallpaper (terang → teks gelap).</div>
           <div style="font-size:11px;margin-bottom:4px;color:var(--text-muted);">Gaya font</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
-            <button class="btn-ghost" onclick="setLockClockFont('thin')">Tipis</button>
-            <button class="btn-ghost" onclick="setLockClockFont('elegant')">Elegan</button>
+            <button class="btn-ghost" onclick="setLockClockFont('thin')" title="Blackletter / Lordish">Tipis</button>
+            <button class="btn-ghost" onclick="setLockClockFont('elegant')" title="Vintage elegant">Elegan</button>
             <button class="btn-ghost" onclick="setLockClockFont('bold')">Tebal</button>
-            <button class="btn-ghost" onclick="setLockClockFont('mono')">Mono</button>
-            <button class="btn-ghost" onclick="setLockClockFont('display')">Display</button>
-            <button class="btn-ghost" onclick="setLockClockFont('rounded')">Rounded</button>
-            <button class="btn-ghost" onclick="setLockClockFont('gaming')">Gaming</button>
-            <button class="btn-ghost" onclick="setLockClockFont('premium')">Premium</button>
-            <button class="btn-ghost" onclick="setLockClockFont('elegant')">Elegan+</button>
+            <button class="btn-ghost" onclick="setLockClockFont('mono')" title="Brush / Hunter">Mono</button>
+            <button class="btn-ghost" onclick="setLockClockFont('display')" title="Vintage display">Display</button>
+            <button class="btn-ghost" onclick="setLockClockFont('rounded')" title="Tebal + glass memanjang">Rounded</button>
+            <button class="btn-ghost" onclick="setLockClockFont('gaming')" title="Aqume geometric">Gaming</button>
+            <button class="btn-ghost" onclick="setLockClockFont('premium')" title="Cyber futuristic">Premium</button>
+            <button class="btn-ghost" onclick="setLockClockFont('elegant')" title="Vintage elegant">Elegan+</button>
           </div>
           <div style="font-size:11px;margin-bottom:4px;color:var(--text-muted);">Warna</div>
           <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
@@ -9171,6 +9775,73 @@ body.light-wallpaper #aaz-start-btn {
             <div style="font-size:11px; color:var(--text-muted);">Agar muncul di daftar "Akses semua file" (MANAGE_EXTERNAL_STORAGE)</div>
           </div>
           <button class="btn-small" onclick="hdRequestAllFilesAccess()">Buka Izin</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Jadikan HyperDesk Peluncur Default</div>
+            <div style="font-size:11px; color:var(--text-muted);">Setelan Home / Launcher agar HyperDesk jadi OS layar utama</div>
+          </div>
+          <button class="btn-small" onclick="hdOpenDefaultLauncherSettings()">Buka Setelan</button>
+
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Multitasking APK Asli</div>
+            <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+              <b>Off (Sistem HP)</b>: buka APK dengan multitasking bawaan HP, muncul di Tab/taskbar.<br>
+              <b>On (HyperDesk/Shizuku)</b>: coba freeform / floating HyperDesk (butuh Shizuku untuk kontrol penuh).
+            </div>
+          </div>
+          <div class="win-switch ${ (localStorage.getItem('hd_multitask_mode')==='hyperdesk') ? 'on' : '' }" onclick="(function(el){const on=!(localStorage.getItem('hd_multitask_mode')==='hyperdesk');hdSetMultitaskMode(on?'hyperdesk':'system');el.classList.toggle('on',on);})(this)"></div>
+
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Notifikasi App (POST_NOTIFICATIONS)</div>
+            <div style="font-size:11px; color:var(--text-muted);">Izin menampilkan notifikasi milik HyperDesk</div>
+          </div>
+          <button class="btn-small" onclick="hdRequestPostNotifications()">Minta Izin</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Mikrofon</div>
+            <div style="font-size:11px; color:var(--text-muted);">Untuk rekaman / panggilan di dalam app</div>
+          </div>
+          <button class="btn-small" onclick="hdRequestMicrophone()">Minta Izin</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Lokasi</div>
+            <div style="font-size:11px; color:var(--text-muted);">Akses lokasi perangkat</div>
+          </div>
+          <button class="btn-small" onclick="hdRequestLocation()">Minta Izin</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Foto & Video</div>
+            <div style="font-size:11px; color:var(--text-muted);">Baca galeri gambar dan video</div>
+          </div>
+          <button class="btn-small" onclick="hdRequestPhotosVideos()">Minta Izin</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Musik & Audio</div>
+            <div style="font-size:11px; color:var(--text-muted);">Baca file musik / audio di HP</div>
+          </div>
+          <button class="btn-small" onclick="hdRequestMusicAudio()">Minta Izin</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Semua Izin Runtime</div>
+            <div style="font-size:11px; color:var(--text-muted);">Minta notifikasi, mic, lokasi, media sekaligus</div>
+          </div>
+          <button class="btn-small" onclick="try{const b=window.AndroidBridge; if(b&&b.requestPermissions)b.requestPermissions('[]'); else hdOpenAppPermissionSettings();}catch(e){hdOpenAppPermissionSettings();}">Minta Semua</button>
+        </div>
+        <div class="win-set-card">
+          <div>
+            <div style="font-size:12.5px; font-weight:600;">Halaman Izin Aplikasi</div>
+            <div style="font-size:11px; color:var(--text-muted);">Buka info app → atur izin manual</div>
+          </div>
+          <button class="btn-small" onclick="hdOpenAppPermissionSettings()">Buka</button>
         </div>
       `;
     } else if (tab === 'time') {
@@ -12444,45 +13115,146 @@ function hdToggleSwitcher() {
   }
 }
 
+function hdOpenDefaultLauncherSettings() {
+  try {
+    const b = window.AndroidBridge || window.AndroidAPI || window.HDNative;
+    if (b) {
+      if (typeof b.openDefaultLauncherSettings === 'function') { b.openDefaultLauncherSettings(); showToast('Pilih HyperDesk OS sebagai Home'); return; }
+      if (typeof b.openSystemAction === 'function') { b.openSystemAction('home'); showToast('Setelan peluncur default'); return; }
+    }
+  } catch (e) { console.warn(e); }
+  try {
+    if (typeof openAndroidSystemSettings === 'function') openAndroidSystemSettings('android.settings.HOME_SETTINGS');
+    else {
+      const a = document.createElement('a');
+      a.href = 'intent:#Intent;action=android.settings.HOME_SETTINGS;end';
+      a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    showToast('Membuka setelan Home…');
+  } catch (_) {
+    showToast('Setelan HP → Aplikasi default → Aplikasi layar utama → HyperDesk');
+  }
+}
+
 function hdRequestNotificationAccess() {
-  // Bukan "Tampilkan notifikasi" app — ini Notification LISTENER (baca notifikasi WA dll.)
-  const bridge = window.AndroidBridge || window.AndroidAPI || null;
-  let opened = false;
-  if (bridge) {
-    for (const fn of [
-      'openNotificationAccessSettings',
-      'openNotificationListenerSettings',
-      'requestNotificationListenerAccess',
-      'openNotificationListenerAccess'
-    ]) {
-      if (typeof bridge[fn] === 'function') {
-        try { bridge[fn](); opened = true; break; } catch (_) {}
+  // Notification LISTENER — bukan sekadar tampilkan notifikasi app
+  try {
+    const b = window.AndroidBridge || window.AndroidAPI || window.HDNative;
+    if (b) {
+      for (const fn of ['openNotificationAccessSettings','openNotificationListenerSettings','requestNotificationListenerAccess','openNotificationListenerAccess']) {
+        if (typeof b[fn] === 'function') {
+          try { b[fn](); showToast('Nyalakan HyperDesk di Akses notifikasi'); return; } catch (e) { console.warn(fn, e); }
+        }
+      }
+      if (typeof b.openSystemAction === 'function') {
+        try { b.openSystemAction('notifications'); showToast('Membuka akses notifikasi…'); return; } catch (_) {}
+      }
+      if (typeof b.openAppSettings === 'function') {
+        try { b.openAppSettings(); showToast('Info app → Notification access'); return; } catch (_) {}
       }
     }
-  }
-  if (!opened) {
-    // Beberapa OEM beda action string
-    const actions = [
-      'android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS',
-      'android.settings.NOTIFICATION_LISTENER_SETTINGS',
-      'Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS'
-    ];
-    try { openAndroidSystemSettings(actions[0]); opened = true; } catch (_) {}
-  }
-  showToast('Pilih HyperDesk di "Akses notifikasi / Notification access" lalu nyalakan — ini beda dari Tampilkan notifikasi app');
+  } catch (e) { console.warn(e); }
+  try {
+    if (typeof openAndroidSystemSettings === 'function') {
+      openAndroidSystemSettings('android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS');
+      showToast('Pilih HyperDesk lalu nyalakan');
+      return;
+    }
+  } catch (_) {}
+  try {
+    const a = document.createElement('a');
+    a.href = 'intent:#Intent;action=android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS;end';
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    showToast('Mencoba buka setelan notifikasi…');
+    return;
+  } catch (_) {}
+  showToast('Install APK HyperDesk agar tombol izin langsung membuka setelan');
 }
 
 function hdRequestAllFilesAccess() {
-  // Membuka halaman "Akses semua file" agar HyperDesk muncul di daftar
-  if (window.AndroidBridge && typeof window.AndroidBridge.openAllFilesAccessSettings === 'function') {
-    window.AndroidBridge.openAllFilesAccessSettings();
-  } else if (window.AndroidBridge && typeof window.AndroidBridge.openManageAllFilesAccess === 'function') {
-    window.AndroidBridge.openManageAllFilesAccess();
-  } else {
-    // Intent standar Android 11+ untuk MANAGE_EXTERNAL_STORAGE
-    openAndroidSystemSettings('android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION');
-    showToast('Aktifkan "Akses semua file" untuk HyperDesk / HyperDroid agar bisa baca folder HP.');
-  }
+  try {
+    const b = window.AndroidBridge || window.AndroidAPI || window.HDNative;
+    if (b) {
+      for (const fn of ['openAllFilesAccessSettings','openManageAllFilesAccess','openAllFilesSettings','openStorageSettings']) {
+        if (typeof b[fn] === 'function') {
+          try { b[fn](); showToast('Aktifkan Akses semua file untuk HyperDesk'); return; } catch (e) { console.warn(fn, e); }
+        }
+      }
+      if (typeof b.openAppSettings === 'function') {
+        try { b.openAppSettings(); showToast('Info app → Storage / Files'); return; } catch (_) {}
+      }
+    }
+  } catch (e) { console.warn(e); }
+  try {
+    if (typeof openAndroidSystemSettings === 'function') {
+      openAndroidSystemSettings('android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION');
+      showToast('Aktifkan Akses semua file');
+      return;
+    }
+  } catch (_) {}
+  try {
+    const a = document.createElement('a');
+    a.href = 'intent:#Intent;action=android.settings.MANAGE_ALL_FILES_ACCESS_PERMISSION;end';
+    a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+    showToast('Mencoba buka Akses semua file…');
+    return;
+  } catch (_) {}
+  showToast('Install APK HyperDesk agar tombol izin langsung membuka setelan');
+}
+
+function hdRequestPostNotifications() {
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.requestPostNotificationsPermission === 'function') { b.requestPostNotificationsPermission(); showToast('Izinkan notifikasi app…'); return; }
+    if (b && typeof b.requestPermission === 'function') { b.requestPermission('android.permission.POST_NOTIFICATIONS'); return; }
+    if (b && typeof b.requestPermissions === 'function') { b.requestPermissions('["android.permission.POST_NOTIFICATIONS"]'); return; }
+  } catch (_) {}
+  hdOpenAppPermissionSettings();
+}
+
+function hdRequestMicrophone() {
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.requestMicrophonePermission === 'function') { b.requestMicrophonePermission(); showToast('Izinkan mikrofon…'); return; }
+    if (b && typeof b.requestPermission === 'function') { b.requestPermission('android.permission.RECORD_AUDIO'); return; }
+    if (b && typeof b.requestPermissions === 'function') { b.requestPermissions('["android.permission.RECORD_AUDIO"]'); return; }
+  } catch (_) {}
+  hdOpenAppPermissionSettings();
+}
+
+function hdRequestLocation() {
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.requestLocationPermission === 'function') { b.requestLocationPermission(); showToast('Izinkan lokasi…'); return; }
+    if (b && typeof b.requestPermissions === 'function') {
+      b.requestPermissions('["android.permission.ACCESS_FINE_LOCATION","android.permission.ACCESS_COARSE_LOCATION"]'); return;
+    }
+  } catch (_) {}
+  hdOpenAppPermissionSettings();
+}
+
+function hdRequestPhotosVideos() {
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.requestPhotosVideosPermission === 'function') { b.requestPhotosVideosPermission(); showToast('Izinkan foto & video…'); return; }
+    if (b && typeof b.requestMediaPermission === 'function') { b.requestMediaPermission(); return; }
+    if (b && typeof b.requestPermissions === 'function') {
+      b.requestPermissions('["android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO","android.permission.READ_EXTERNAL_STORAGE"]'); return;
+    }
+  } catch (_) {}
+  hdOpenAppPermissionSettings();
+}
+
+function hdRequestMusicAudio() {
+  try {
+    const b = window.AndroidBridge;
+    if (b && typeof b.requestMusicAudioPermission === 'function') { b.requestMusicAudioPermission(); showToast('Izinkan musik & audio…'); return; }
+    if (b && typeof b.requestPermissions === 'function') {
+      b.requestPermissions('["android.permission.READ_MEDIA_AUDIO","android.permission.READ_EXTERNAL_STORAGE"]'); return;
+    }
+    if (b && typeof b.requestMediaPermission === 'function') { b.requestMediaPermission(); return; }
+  } catch (_) {}
+  hdOpenAppPermissionSettings();
 }
 
 function formatNotifTime(ts) {
@@ -12599,6 +13371,44 @@ function hdFetchNotificationsFromBridge() {
   return null;
 }
 
+
+  // FIX: resume wallpaper + jaga sesi desktop saat kembali dari APK lain
+  document.addEventListener('visibilitychange', function hdOnVisFix() {
+    if (document.hidden) {
+      try { localStorage.setItem('hd_last_desktop_ts', String(Date.now())); } catch(_){}
+      return;
+    }
+    try {
+      if (document.body.classList.contains('state-desktop')) {
+        localStorage.setItem('hd_prefer_desktop', '1');
+        localStorage.setItem('hd_last_desktop_ts', String(Date.now()));
+        sessionStorage.setItem('hd_unlocked', '1');
+      }
+    } catch(_){}
+    try {
+      if (typeof wallpaperVideoEnabled !== 'undefined' && wallpaperVideoEnabled && typeof hdEnsureWallVideoPlay === 'function') {
+        hdEnsureWallVideoPlay(true);
+        setTimeout(function(){ try { hdEnsureWallVideoPlay(true); } catch(_){} }, 250);
+        setTimeout(function(){ try { hdEnsureWallVideoPlay(true); } catch(_){} }, 900);
+      }
+    } catch(_){}
+  });
+  window.addEventListener('focus', function(){
+    try {
+      if (typeof wallpaperVideoEnabled !== 'undefined' && wallpaperVideoEnabled && typeof hdEnsureWallVideoPlay === 'function') {
+        hdEnsureWallVideoPlay(true);
+      }
+    } catch(_){}
+  });
+  window.addEventListener('pageshow', function(ev){
+    try {
+      if (ev && ev.persisted) { hdTryResumeDesktopSession(); }
+      if (typeof wallpaperVideoEnabled !== 'undefined' && wallpaperVideoEnabled && typeof hdEnsureWallVideoPlay === 'function') {
+        hdEnsureWallVideoPlay(true);
+      }
+    } catch(_){}
+  });
+
 function hdRefreshNotifications() {
   try {
     const fetched = hdFetchNotificationsFromBridge();
@@ -12653,9 +13463,17 @@ function hdRefreshNotifications() {
         row.className = 'notif-item';
         row.style.cssText = 'padding:6px 8px; flex-direction:row; align-items:center; gap:7px; cursor:pointer;';
         const sub = [n.title, n.text].filter(Boolean).join(' — ') || 'Notifikasi masuk';
+        let ico = '';
+        try {
+          if (n.icon && String(n.icon).length > 20) {
+            const src = String(n.icon).startsWith('data:') ? n.icon : ('data:image/png;base64,' + String(n.icon).replace(/\s+/g,''));
+            ico = `<img src="${src}" style="width:100%;height:100%;object-fit:contain;" onerror="this.remove()">`;
+          }
+        } catch(_){}
+        if (!ico) { try { ico = getAppLogoSVG(n.pkg || n.app || 'notif'); } catch(_){ ico = ''; } }
         row.innerHTML = `
-          <div style="width:20px; height:20px; border-radius:6px; overflow:hidden; flex-shrink:0;">
-            ${getAppLogoSVG(n.pkg || n.app || 'notif')}
+          <div class="hd-rt-ico" style="width:20px;height:20px;border-radius:6px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            ${ico}
           </div>
           <div style="min-width:0; flex:1;">
             <strong style="display:block; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${(n.app || 'Aplikasi').replace(/</g,'&lt;')}</strong>
@@ -12671,39 +13489,62 @@ function hdRefreshNotifications() {
     }
   }
 
-  // Desktop notification shade
+  // Desktop notification shade — gaya sama lock screen (NOTIFIKASI REAL-TIME)
   const list = document.getElementById('hd-v3-notif-list');
   if (!list) return;
   list.innerHTML = '';
+  // Pastikan panel pakai class lock-style
+  try {
+    const panel = document.getElementById('hd-v3-notifications');
+    if (panel) {
+      panel.classList.add('hd-notif-lockstyle');
+      // Sembunyikan tip panjang lama
+      panel.querySelectorAll('small.hd-notif-sticky-tip, .hd-notif-tip, header').forEach(el => { el.style.display = 'none'; });
+    }
+  } catch(_){}
+
+  function hdNotifIconHtml(n) {
+    try {
+      if (n.icon && typeof n.icon === 'string' && n.icon.length > 20) {
+        const src = n.icon.startsWith('data:') ? n.icon : ('data:image/png;base64,' + n.icon.replace(/\s+/g, ''));
+        return `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:contain;" onerror="this.remove()">`;
+      }
+    } catch(_){}
+    try { return getAppLogoSVG(n.pkg || n.app || 'notif'); } catch(_){ return ''; }
+  }
+
   if (!count) {
-    const hasBridge = !!(window.AndroidBridge || window.AndroidAPI);
-    list.innerHTML = hasBridge
-      ? `<p class="hd-v3-empty">Belum ada notifikasi aktif di home. Ketuk <b>Akses Listener</b> → aktifkan HyperDesk di setelan <b>Akses notifikasi</b> HP. Setelah aktif, chat WA/Discord akan muncul di sini; ketuk item untuk membuka APK-nya.</p>`
-      : `<p class="hd-v3-empty">Bridge Android tidak terdeteksi. Fitur notifikasi HP hanya aktif di APK dengan NotificationListenerService.</p>`;
+    list.innerHTML = `
+      <div class="notif-item" style="padding:6px 8px;">
+        <strong style="font-size:11px;">Belum ada notifikasi baru</strong>
+        <span style="font-size:10px;">Ketuk Izin jika akses notifikasi HP belum aktif</span>
+      </div>`;
     return;
   }
+
   hdV3Notifications.forEach(n => {
-    const el = document.createElement('div');
-    el.className = 'hd-v3-notif';
-    const iconWrap = document.createElement('div');
-    iconWrap.style.cssText = 'width:28px;height:28px;border-radius:8px;overflow:hidden;flex-shrink:0;';
-    if (n.icon && typeof n.icon === 'string' && n.icon.length > 20) {
-      const src = n.icon.startsWith('data:') ? n.icon : ('data:image/png;base64,' + n.icon.replace(/\s+/g, ''));
-      iconWrap.innerHTML = `<img src="${src}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.innerHTML=''">`;
-    } else {
-      iconWrap.innerHTML = getAppLogoSVG(n.pkg || n.app || 'notif');
-    }
-    const d = document.createElement('div');
-    const titleLine = n.title || n.text || 'Notifikasi';
-    const bodyLine = n.title && n.text ? n.text : '';
-    d.innerHTML = `<b>${(n.app || 'Aplikasi').replace(/</g,'&lt;')}</b>
-      <p>${String(titleLine).replace(/</g,'&lt;')}${bodyLine ? '<br>' + String(bodyLine).replace(/</g,'&lt;') : ''}</p>
-      <time>${formatNotifTime(n.time)}</time>`;
-    const x = document.createElement('button');
-    x.className = 'btn-ghost';
-    x.style.cssText = 'flex-shrink:0;padding:2px 6px;font-size:12px;';
-    x.textContent = '✕';
-    x.onclick = (e) => {
+    const row = document.createElement('div');
+    row.className = 'notif-item hd-rt-row';
+    const sub = [n.title, n.text].filter(Boolean).join(' — ') || 'Notifikasi masuk';
+    row.innerHTML = `
+      <div class="hd-rt-ico">${hdNotifIconHtml(n)}</div>
+      <div class="hd-rt-body">
+        <strong>${String(n.app || 'Aplikasi').replace(/</g,'&lt;')}</strong>
+        <span>${String(sub).replace(/</g,'&lt;')}</span>
+      </div>`;
+    row.onclick = (e) => {
+      e.stopPropagation();
+      try { hdOpenNotificationApp(n); } catch (_) {}
+      try {
+        const p = document.getElementById('hd-v3-notifications');
+        if (p) p.style.display = 'none';
+        const trayBtn = document.getElementById('tray-notif-btn');
+        if (trayBtn) trayBtn.classList.remove('active');
+      } catch (_) {}
+    };
+    // Long-press / secondary: dismiss
+    row.oncontextmenu = (e) => {
+      e.preventDefault();
       e.stopPropagation();
       if (window.AndroidBridge?.dismissNotification && n.key) {
         try { window.AndroidBridge.dismissNotification(n.key); } catch (_) {}
@@ -12713,20 +13554,10 @@ function hdRefreshNotifications() {
         hdRefreshNotifications();
       }
     };
-    el.onclick = () => {
-      try { hdOpenNotificationApp(n); } catch (_) {}
-      // Tutup panel setelah buka app
-      try {
-        const p = document.getElementById('hd-v3-notifications');
-        if (p) p.style.display = 'none';
-        const trayBtn = document.getElementById('tray-notif-btn');
-        if (trayBtn) trayBtn.classList.remove('active');
-      } catch (_) {}
-    };
-    el.append(iconWrap, d, x);
-    list.append(el);
+    list.appendChild(row);
   });
 }
+
 
 function hdClearNotifications() {
   if (window.AndroidBridge && typeof window.AndroidBridge.clearAllNotifications === 'function') {
@@ -12961,7 +13792,18 @@ function hdRefreshSwitcher() {
       const go = document.createElement('button');
       go.textContent = 'Buka';
       go.onclick = () => launchAndroidPackageSafely(item.pkg, item.title);
-      row.append(go);
+      const close = document.createElement('button');
+      close.textContent = 'Tutup';
+      close.title = 'Hapus dari taskbar / coba tutup app';
+      close.onclick = () => {
+        if (typeof hdCloseNativeApp === 'function') hdCloseNativeApp(item.pkg);
+        else {
+          hdV3OpenedApps = hdV3OpenedApps.filter(x => x.pkg !== item.pkg);
+          hdRefreshSwitcher();
+          hdUpdateTabBadge();
+        }
+      };
+      row.append(go, close);
     }
     list.append(row);
   });
@@ -13421,6 +14263,31 @@ function hdTrackNativeApp(pkg, name) {
     const aliases={ 'ls':'dir', 'll':'dir', 'md':'mkdir', 'rd':'rmdir', 'del':'del', 'erase':'del', 'rm':'del', 'cat':'type', 'clear':'cls', 'quit':'exit', 'ni':'touch', 'gci':'dir', 'gi':'type', 'cwd':'cd', 'print':'echo' };
     if(aliases[cmd]) cmd=aliases[cmd];
 
+    if(['pyhelp','python','pythonhelp'].includes(cmd)){
+      out('══ HyperDesk Python Lab ══');
+      out('Mode Python: tab Terminal → Python → template → Run Python');
+      out('Compiler online (CPython via Wandbox) — butuh internet.');
+      out('Template: Hello / Loop / ASCII / Math');
+      out('Perintah: pyhelp');
+      return;
+    }
+    if(['cpphelp','cpp','c++help'].includes(cmd)){
+      out('══ HyperDesk C++ Lab ══');
+      out('Mode C++: tab Terminal → pilih template → Run C++');
+      out('Output teks + Preview visual (jendela multitasking)');
+      out('');
+      out('API visual di dalam main():');
+      out('  hd_clear();');
+      out('  hd_rect(x,y,w,h,color);');
+      out('  hd_circle(x,y,r,color);');
+      out('  hd_line(x1,y1,x2,y2,color);');
+      out('  hd_text(x,y,"teks",color);');
+      out('  hd_frame(ms);  // jeda antar frame');
+      out('');
+      out('Template: Hello / Eyes / Bounce / std');
+      out('Compile teks butuh internet (Wandbox); preview hd_* offline.');
+      return;
+    }
     if(['help','/?','-h'].includes(cmd)){
       [
         'HyperDesk Terminal — perintah harian (gaya Windows 11)',
@@ -13748,6 +14615,7 @@ int main() {
         <strong>HyperDesk Terminal</strong>
         <button type="button" class="hdt-mode-btn active" id="hdt-mode-cmd-${id}" onclick="hdtSetMode('${id}','cmd')">CMD</button>
         <button type="button" class="hdt-mode-btn cpp" id="hdt-mode-cpp-${id}" onclick="hdtSetMode('${id}','cpp')">C++</button>
+        <button type="button" class="hdt-mode-btn py" id="hdt-mode-py-${id}" onclick="hdtSetMode('${id}','py')">Python</button>
         <div class="hdt-tabs"><span class="hdt-tab active" id="hdt-tab-label-${id}">Command Prompt</span></div>
         <span class="hdt-toolbar-spacer"></span>
         <span style="color:#808080" id="hdt-toolbar-meta-${id}">UTF-8 · Windows 11 style</span>
@@ -13759,7 +14627,7 @@ int main() {
           <input class="hdt-input" id="hdt-in-${id}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Ketik perintah... (help)"/>
           <button class="hdt-run" type="submit">Run</button>
         </form>
-        <div class="hdt-helpbar">Terminal 11 · mode <b>C++</b> di samping CMD · <b>help</b> · ↑/↓ riwayat</div>
+        <div class="hdt-helpbar">Terminal 11 · <b>CMD</b>/<b>C++</b>/<b>Python</b> · <b>help</b> / <b>cpphelp</b> / <b>pyhelp</b> · template Hello/Eyes/Bounce · API: hd_clear, hd_rect, hd_circle, hd_line, hd_text, hd_frame · ↑/↓</div>
       </div>
       <div class="hdt-cpp-wrap" id="hdt-cpp-wrap-${id}">
         <textarea class="hdt-cpp-editor" id="hdt-cpp-code-${id}" spellcheck="false">${sample}</textarea>
@@ -13776,26 +14644,49 @@ int main() {
           <span class="hdt-cpp-status" id="hdt-cpp-status-${id}">C++ · Run → Preview multitasking</span>
         </div>
       </div>
+      <div class="hdt-py-wrap" id="hdt-py-wrap-${id}">
+        <div class="hdt-cpp-bar">
+          <select id="hdt-py-tpl-${id}" onchange="hdtPyLoadTemplate('${id}', this.value)">
+            <option value="">Template…</option>
+            <option value="hello">Hello</option>
+            <option value="loop">Loop & list</option>
+            <option value="draw">Gambar ASCII</option>
+            <option value="math">Math</option>
+          </select>
+          <button type="button" class="primary" onclick="hdtRunPython('${id}')">▶ Run Python</button>
+          <button type="button" onclick="hdtPyClear('${id}')">Clear</button>
+          <span class="hdt-cpp-status" id="hdt-py-status-${id}">Python 3 · Run → Output</span>
+        </div>
+        <textarea class="hdt-cpp-editor" id="hdt-py-code-${id}" spellcheck="false" placeholder="# Tulis kode Python&#10;print('Hello HyperDesk')"></textarea>
+        <pre id="hdt-py-out-${id}" style="max-height:140px;overflow:auto;background:#010409;color:#7ee787;border:1px solid #30363d;border-radius:8px;padding:8px;font-size:12px;margin:8px 8px 0;"></pre>
+      </div>
     </div>`;
   };
 
-  window.hdtSetMode=function(id,mode){
+    window.hdtSetMode=function(id,mode){
     const root=document.getElementById('hdt-root-'+id); if(!root) return;
     const isCpp=mode==='cpp';
+    const isPy=mode==='py';
     root.classList.toggle('hdt-mode-cpp', isCpp);
+    root.classList.toggle('hdt-mode-py', isPy);
     const cmd=document.getElementById('hdt-cmd-wrap-'+id);
     const cpp=document.getElementById('hdt-cpp-wrap-'+id);
-    if(cmd){ cmd.style.display = isCpp ? 'none' : 'flex'; }
+    const py=document.getElementById('hdt-py-wrap-'+id);
+    if(cmd){ cmd.style.display = (isCpp||isPy) ? 'none' : 'flex'; }
     if(cpp){ cpp.style.display = isCpp ? 'flex' : 'none'; }
-    const b1=document.getElementById('hdt-mode-cmd-'+id), b2=document.getElementById('hdt-mode-cpp-'+id);
-    if(b1) b1.classList.toggle('active', !isCpp);
+    if(py){ py.style.display = isPy ? 'flex' : 'none'; }
+    const b1=document.getElementById('hdt-mode-cmd-'+id), b2=document.getElementById('hdt-mode-cpp-'+id), b3=document.getElementById('hdt-mode-py-'+id);
+    if(b1) b1.classList.toggle('active', !isCpp && !isPy);
     if(b2) b2.classList.toggle('active', isCpp);
-    const tab=document.getElementById('hdt-tab-label-'+id); if(tab) tab.textContent=isCpp?'C++ Lab':'Command Prompt';
-    const meta=document.getElementById('hdt-toolbar-meta-'+id); if(meta) meta.textContent=isCpp?'g++ · Preview window':'UTF-8 · Windows 11 style';
+    if(b3) b3.classList.toggle('active', isPy);
+    const tab=document.getElementById('hdt-tab-label-'+id);
+    if(tab) tab.textContent=isCpp?'C++ Lab':(isPy?'Python Lab':'Command Prompt');
+    const meta=document.getElementById('hdt-toolbar-meta-'+id);
+    if(meta) meta.textContent=isCpp?'g++ · Preview window':(isPy?'python3 · Output':'UTF-8 · Windows 11 style');
     // Perbesar jendela terminal saat mode C++ agar editor full
     try {
       const win = root.closest('.app-window');
-      if (win && isCpp && typeof maximizeWindow === 'function') {
+      if (win && (isCpp||isPy) && typeof maximizeWindow === 'function') {
         const wid = win.id;
         if (openWindows[wid] && !openWindows[wid].maximized) maximizeWindow(wid);
       }
@@ -13852,6 +14743,57 @@ int main() {
     parseOps(expanded);
     return {stdout:stdout.join(''), ops};
   }
+
+  
+  window.hdtPyClear=function(id){
+    const ed=document.getElementById('hdt-py-code-'+id); if(ed) ed.value='';
+    const out=document.getElementById('hdt-py-out-'+id); if(out) out.textContent='';
+  };
+  window.hdtPyLoadTemplate=function(id,key){
+    const ed=document.getElementById('hdt-py-code-'+id); if(!ed||!key) return;
+    const T={
+      hello:"print('Hello, HyperDesk Python!')\nprint('2 + 3 =', 2+3)",
+      loop:"nums = [1,2,3,4,5]\nprint('Jumlah:', sum(nums))\nfor i,n in enumerate(nums,1):\n    print(f'  item {i}: {n}')",
+      draw:"w,h=24,10\nfor y in range(h):\n    line=''\n    for x in range(w):\n        line += '#' if (x+y)%3==0 else '.'\n    print(line)",
+      math:"import math\nfor a in range(1,9):\n    print(f'sqrt({a}) = {math.sqrt(a):.4f}')"
+    };
+    if(T[key]) ed.value=T[key];
+  };
+  window.hdtRunPython=async function(id){
+    const ed=document.getElementById('hdt-py-code-'+id);
+    const st=document.getElementById('hdt-py-status-'+id);
+    const outEl=document.getElementById('hdt-py-out-'+id);
+    if(!ed) return;
+    const code=(ed.value||'').trim();
+    if(!code){ showToast('Tulis kode Python dulu'); return; }
+    if(st) st.textContent='Menjalankan…';
+    if(outEl) outEl.textContent='';
+    let remoteOut='', remoteErr='';
+    try{
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),15000);
+      const res=await fetch('https://wandbox.org/api/compile.json',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({code:code, compiler:'cpython-3.12.1', options:'', stdin:''}),
+        signal:ctrl.signal
+      });
+      clearTimeout(timer);
+      if(res.ok){
+        const data=await res.json();
+        remoteOut=data.program_output||data.stdout||'';
+        remoteErr=data.compiler_error||data.program_error||data.stderr||'';
+        if(st) st.textContent=(remoteErr && data.status && String(data.status)!=='0')?'Error':'Run OK';
+      } else {
+        if(st) st.textContent='Server error';
+      }
+    }catch(e){
+      if(st) st.textContent='Offline / gagal jaringan';
+      remoteErr='Tidak bisa hubungi compiler online. Cek internet.';
+    }
+    const text=[remoteOut, remoteErr?('[stderr]\\n'+remoteErr):''].filter(Boolean).join('\\n')||'(tidak ada output)';
+    if(outEl) outEl.textContent=text;
+    showToast('Python selesai');
+  };
 
   window.hdtRunCpp=async function(id){
     const ed=document.getElementById('hdt-cpp-code-'+id);
@@ -13990,6 +14932,45 @@ int main() {
     <span>Bantuan Snap</span>
   </button>
 </div>
+
+
+<script id="hd-perf-opt-js">
+(function(){
+  function setHidden(h){
+    try{ document.body.classList.toggle('hd-hidden', !!h); }catch(_){}
+    try{
+      var v=document.getElementById('wallpaper-video');
+      if(v){ if(h){ try{v.pause();}catch(_){} } else { try{v.play();}catch(_){} } }
+    }catch(_){}
+  }
+  document.addEventListener('visibilitychange', function(){ setHidden(document.visibilityState!=='visible'); });
+  window.addEventListener('pagehide', function(){ setHidden(true); });
+  window.addEventListener('pageshow', function(){ setHidden(false); });
+})();
+</script>
+
+<script id="hd-multitask-mode-js">
+window.hdMultitaskMode = localStorage.getItem('hd_multitask_mode') || 'system'; // system | hyperdesk
+window.hdSetMultitaskMode = function(mode){
+  window.hdMultitaskMode = (mode === 'hyperdesk') ? 'hyperdesk' : 'system';
+  localStorage.setItem('hd_multitask_mode', window.hdMultitaskMode);
+  try{ showToast(window.hdMultitaskMode==='hyperdesk' ? 'Multitasking HyperDesk/Shizuku: ON' : 'Multitasking sistem HP: ON'); }catch(_){}
+};
+window.hdCloseNativeApp = function(pkg){
+  if(!pkg) return;
+  try{
+    const b = window.AndroidBridge || window.AndroidAPI;
+    if(b && typeof b.closeNativeApp === 'function') b.closeNativeApp(pkg);
+    else if(b && typeof b.forceStopPackage === 'function') b.forceStopPackage(pkg);
+  }catch(_){}
+  try{
+    hdV3OpenedApps = (hdV3OpenedApps||[]).filter(x => x.pkg !== pkg);
+    hdRefreshSwitcher();
+    hdUpdateTabBadge();
+  }catch(_){}
+  try{ showToast('Dihapus dari multitasking HyperDesk'); }catch(_){}
+};
+</script>
 
 </body>
 </html>

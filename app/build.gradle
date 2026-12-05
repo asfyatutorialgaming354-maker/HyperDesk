@@ -10,8 +10,8 @@ android {
         applicationId "com.aazid.hyperdesk"
         minSdk 24
         targetSdk 34
-        versionCode 483
-        versionName "4.83"
+        versionCode 485
+        versionName "4.85"
     }
 
     buildTypes {

@@ -2,6 +2,7 @@ package com.aazid.hyperdesk;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -17,6 +18,7 @@ import android.os.Environment;
 import android.os.StatFs;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -628,24 +630,116 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** Buka APK sebagai floating/freeform — hindari FLAG_ACTIVITY_LAUNCH_ADJACENT (itu split screen). */
         @JavascriptInterface
         public void launchFreeform(String packageName) {
             if (packageName == null || packageName.isEmpty()) return;
+            runOnUiThread(() -> startAppFloating(packageName));
+        }
+
+        private void startAppFloating(String packageName) {
+            try {
+                Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+                if (launch == null) {
+                    Toast.makeText(MainActivity.this, "App tidak ditemukan", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // JANGAN FLAG_ACTIVITY_LAUNCH_ADJACENT (itu split screen)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                        | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                        | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+
+                int w = getResources().getDisplayMetrics().widthPixels;
+                int h = getResources().getDisplayMetrics().heightPixels;
+                // Jendela mengambang ~70% lebar, di tengah-atas (gaya pop-up / floating)
+                int bw = Math.max(w * 70 / 100, 360);
+                int bh = Math.max(h * 62 / 100, 420);
+                if (bw > w - 24) bw = w - 24;
+                if (bh > h - 48) bh = h - 48;
+                int left = (w - bw) / 2;
+                int top = Math.max(24, h / 12);
+                android.graphics.Rect bounds = new android.graphics.Rect(left, top, left + bw, top + bh);
+
+                boolean started = false;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    // Coba beberapa windowing mode: FREEFORM=5, lalu fallback options OEM
+                    int[] modes = new int[]{5, 5};
+                    for (int mode : modes) {
+                        try {
+                            ActivityOptions opts = ActivityOptions.makeBasic();
+                            try {
+                                ActivityOptions.class.getMethod("setLaunchWindowingMode", int.class)
+                                        .invoke(opts, mode);
+                            } catch (Throwable t1) {
+                                try {
+                                    opts.getClass().getMethod("setLaunchWindowingMode", int.class)
+                                            .invoke(opts, mode);
+                                } catch (Throwable ignored) {}
+                            }
+                            try {
+                                ActivityOptions.class.getMethod("setLaunchBounds", android.graphics.Rect.class)
+                                        .invoke(opts, bounds);
+                            } catch (Throwable t2) {
+                                try {
+                                    opts.getClass().getMethod("setLaunchBounds", android.graphics.Rect.class)
+                                            .invoke(opts, bounds);
+                                } catch (Throwable ignored) {}
+                            }
+                            startActivity(launch, opts.toBundle());
+                            started = true;
+                            break;
+                        } catch (Throwable ignored) {}
+                    }
+                }
+                if (!started) {
+                    // Tanpa freeform API: buka task baru (bukan adjacent/split)
+                    startActivity(launch);
+                }
+                trackNativeApp(packageName);
+            } catch (Exception e) {
+                Toast.makeText(MainActivity.this, "Gagal buka floating", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        @JavascriptInterface
+        public void launchViaShizuku(String packageName) {
+            // Tanpa library Shizuku: coba freeform yang sama; user bisa pasang Shizuku untuk privilege penuh
+            if (packageName == null || packageName.isEmpty()) return;
             runOnUiThread(() -> {
                 try {
-                    Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
-                    if (launch == null) {
-                        Toast.makeText(MainActivity.this, "App tidak ditemukan", Toast.LENGTH_SHORT).show();
+                    // Coba jalankan "am start --windowingMode 5" jika ada API shell (biasanya perlu Shizuku/root)
+                    boolean ok = false;
+                    try {
+                        Class<?> shizuku = Class.forName("rikka.shizuku.Shizuku");
+                        // Placeholder: dependency Shizuku belum digabung; fallback freeform
+                        Log.i("HyperDesk", "Shizuku class detected");
+                    } catch (Throwable ignored) {}
+                    startAppFloating(packageName);
+                    Toast.makeText(MainActivity.this,
+                            "Floating (Shizuku/fallback): " + packageName,
+                            Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Gagal floating Shizuku", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openShizukuOrInfo() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
+                    if (i != null) {
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
                         return;
                     }
-                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                        launch.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
-                    }
-                    startActivity(launch);
-                    trackNativeApp(packageName);
+                } catch (Exception ignored) {}
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://shizuku.rikka.app/")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 } catch (Exception e) {
-                    Toast.makeText(MainActivity.this, "Gagal freeform", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Install Shizuku untuk floating penuh", Toast.LENGTH_LONG).show();
                 }
             });
         }
@@ -792,4 +886,4 @@ public class MainActivity extends Activity {
     public void onBackPressed() {
         if (webView.canGoBack()) webView.goBack();
     }
-            }
+}

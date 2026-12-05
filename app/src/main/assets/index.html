@@ -2325,9 +2325,45 @@ body:not(.allow-text-select) :not(input):not(textarea):not(select):not([contente
     padding: 14px;
     overflow-y: auto;
     display: flex;
-    flex-direction: column;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
     gap: 9px;
   }
+
+  /* Settings: kartu selalu vertikal penuh, tombol tidak gepeng */
+  .win-settings-content {
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+  }
+  .win-settings-content > .win-set-card,
+  .win-settings-content > .win-set-card-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box;
+  }
+  .win-set-card {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 52px;
+  }
+  .win-set-card > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+  .win-set-card .btn-small,
+  .win-set-card .btn-ghost,
+  .win-set-card .win-switch {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    writing-mode: horizontal-tb !important;
+    text-orientation: mixed !important;
+  }
+
 
   .win-set-breadcrumb {
     font-size: 10.5px;
@@ -4230,6 +4266,10 @@ body.hd-hidden #wallpaper-video { animation-play-state: paused !important; }
 body.hd-hidden .app-window { will-change: auto; }
 </style>
 
+<style id="hd-native-dock">
+.dock-app-wrap[data-native-pkg]{position:relative}
+.dock-close-x{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:11px;line-height:16px;padding:0;cursor:pointer;z-index:2}
+</style>
 </head>
 <body class="state-lock">
 <script>
@@ -8034,15 +8074,28 @@ body.hd-hidden .app-window { will-change: auto; }
     const bridge = window.AndroidBridge || window.AndroidAPI || null;
     const mode = (window.hdMultitaskMode || localStorage.getItem('hd_multitask_mode') || 'system');
 
-    // Mode HyperDesk/Shizuku: coba freeform dulu
-    if (mode === 'hyperdesk' && bridge) {
-      for (const fn of ['launchFreeform', 'launchAppFreeform', 'launchViaShizuku']) {
-        if (typeof bridge[fn] === 'function') {
-          try {
-            bridge[fn](pkg);
-            showToast('Freeform: ' + (appName || pkg));
-            return true;
-          } catch (_) {}
+    // Off (system) = floating/freeform Android. On (hyperdesk) = Shizuku dulu, lalu freeform.
+    if (bridge) {
+      if (mode === 'hyperdesk') {
+        for (const fn of ['launchViaShizuku', 'launchAppShizuku', 'launchFreeform', 'launchAppFreeform']) {
+          if (typeof bridge[fn] === 'function') {
+            try {
+              bridge[fn](pkg);
+              showToast('HyperDesk floating: ' + (appName || pkg));
+              return true;
+            } catch (_) {}
+          }
+        }
+      } else {
+        // Mode sistem: prioritaskan freeform / floating (bukan sekadar full-screen biasa)
+        for (const fn of ['launchFreeform', 'launchAppFreeform', 'launchApp']) {
+          if (typeof bridge[fn] === 'function') {
+            try {
+              bridge[fn](pkg);
+              showToast('Floating sistem: ' + (appName || pkg));
+              return true;
+            } catch (_) {}
+          }
         }
       }
     }
@@ -9748,6 +9801,7 @@ body.hd-hidden .app-window { will-change: auto; }
         </div>
       `;
     } else if (tab === 'accounts') {
+      const mtOn = (localStorage.getItem('hd_multitask_mode') === 'hyperdesk');
       body.innerHTML = `
         ${headerBreadcrumb}
         <div class="win-set-card-col">
@@ -9758,53 +9812,57 @@ body.hd-hidden .app-window { will-change: auto; }
           <label style="font-size:11.5px; color:var(--text-muted);">PIN Layar Kunci (kosongkan jika tanpa PIN)</label>
           <input type="text" inputmode="numeric" id="win-set-pass-${winId}" value="${savedPass}" style="padding:8px 10px; border-radius:8px; background:#090e1a; color:#fff; border:1px solid var(--glass-border);">
           <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
-            <button class="btn-ghost" onclick="lockDevice()"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1.5px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg> Kunci Sekarang</button>
+            <button class="btn-ghost" onclick="lockDevice()">Kunci Sekarang</button>
             <button class="btn-small" onclick="saveAccountFromWinSettings('${winId}')">Simpan Perubahan</button>
           </div>
         </div>
-        <div class="win-set-card" style="margin-top:10px;">
+
+        <div class="win-set-card" style="margin-top:4px;">
           <div>
             <div style="font-size:12.5px; font-weight:600;">Akses Notifikasi (Notification Listener)</div>
-            <div style="font-size:11px; color:var(--text-muted);">Agar muncul di daftar "Membaca, membalas & mengontrol notifikasi"</div>
+            <div style="font-size:11px; color:var(--text-muted);">Daftar "Membaca, membalas & mengontrol notifikasi"</div>
           </div>
           <button class="btn-small" onclick="hdRequestNotificationAccess()">Buka Izin</button>
         </div>
         <div class="win-set-card">
           <div>
             <div style="font-size:12.5px; font-weight:600;">Akses Semua File</div>
-            <div style="font-size:11px; color:var(--text-muted);">Agar muncul di daftar "Akses semua file" (MANAGE_EXTERNAL_STORAGE)</div>
+            <div style="font-size:11px; color:var(--text-muted);">MANAGE_EXTERNAL_STORAGE / Akses semua file</div>
           </div>
           <button class="btn-small" onclick="hdRequestAllFilesAccess()">Buka Izin</button>
         </div>
         <div class="win-set-card">
           <div>
             <div style="font-size:12.5px; font-weight:600;">Jadikan HyperDesk Peluncur Default</div>
-            <div style="font-size:11px; color:var(--text-muted);">Setelan Home / Launcher agar HyperDesk jadi OS layar utama</div>
+            <div style="font-size:11px; color:var(--text-muted);">Setelan Home agar HyperDesk jadi layar utama</div>
           </div>
           <button class="btn-small" onclick="hdOpenDefaultLauncherSettings()">Buka Setelan</button>
-
         </div>
-        <div class="win-set-card">
-          <div>
-            <div style="font-size:12.5px; font-weight:600;">Multitasking APK Asli</div>
-            <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
-              <b>Off (Sistem HP)</b>: buka APK dengan multitasking bawaan HP, muncul di Tab/taskbar.<br>
-              <b>On (HyperDesk/Shizuku)</b>: coba freeform / floating HyperDesk (butuh Shizuku untuk kontrol penuh).
+
+        <div class="win-set-card-col">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px; font-weight:600;">Multitasking APK Asli</div>
+              <div style="font-size:11px; color:var(--text-muted); line-height:1.45;margin-top:4px;">
+                <b>Off — Sistem HP (floating)</b>: buka APK dalam mode freeform / floating Android (bukan split). Muncul di Tab &amp; taskbar bawah.<br>
+                <b>On — HyperDesk + Shizuku</b>: coba floating mandiri HyperDesk (kontrol penuh butuh Shizuku).
+              </div>
             </div>
+            <div class="win-switch ${mtOn ? 'on' : ''}" title="Off=sistem floating · On=HyperDesk/Shizuku" onclick="(function(el){const on=!el.classList.contains('on');hdSetMultitaskMode(on?'hyperdesk':'system');el.classList.toggle('on',on);})(this)"></div>
           </div>
-          <div class="win-switch ${ (localStorage.getItem('hd_multitask_mode')==='hyperdesk') ? 'on' : '' }" onclick="(function(el){const on=!(localStorage.getItem('hd_multitask_mode')==='hyperdesk');hdSetMultitaskMode(on?'hyperdesk':'system');el.classList.toggle('on',on);})(this)"></div>
+        </div>
 
         <div class="win-set-card">
           <div>
-            <div style="font-size:12.5px; font-weight:600;">Notifikasi App (POST_NOTIFICATIONS)</div>
-            <div style="font-size:11px; color:var(--text-muted);">Izin menampilkan notifikasi milik HyperDesk</div>
+            <div style="font-size:12.5px; font-weight:600;">Notifikasi App</div>
+            <div style="font-size:11px; color:var(--text-muted);">POST_NOTIFICATIONS</div>
           </div>
           <button class="btn-small" onclick="hdRequestPostNotifications()">Minta Izin</button>
         </div>
         <div class="win-set-card">
           <div>
             <div style="font-size:12.5px; font-weight:600;">Mikrofon</div>
-            <div style="font-size:11px; color:var(--text-muted);">Untuk rekaman / panggilan di dalam app</div>
+            <div style="font-size:11px; color:var(--text-muted);">Rekaman / panggilan</div>
           </div>
           <button class="btn-small" onclick="hdRequestMicrophone()">Minta Izin</button>
         </div>
@@ -9817,29 +9875,29 @@ body.hd-hidden .app-window { will-change: auto; }
         </div>
         <div class="win-set-card">
           <div>
-            <div style="font-size:12.5px; font-weight:600;">Foto & Video</div>
-            <div style="font-size:11px; color:var(--text-muted);">Baca galeri gambar dan video</div>
+            <div style="font-size:12.5px; font-weight:600;">Foto &amp; Video</div>
+            <div style="font-size:11px; color:var(--text-muted);">Baca galeri</div>
           </div>
           <button class="btn-small" onclick="hdRequestPhotosVideos()">Minta Izin</button>
         </div>
         <div class="win-set-card">
           <div>
-            <div style="font-size:12.5px; font-weight:600;">Musik & Audio</div>
-            <div style="font-size:11px; color:var(--text-muted);">Baca file musik / audio di HP</div>
+            <div style="font-size:12.5px; font-weight:600;">Musik &amp; Audio</div>
+            <div style="font-size:11px; color:var(--text-muted);">Baca file audio</div>
           </div>
           <button class="btn-small" onclick="hdRequestMusicAudio()">Minta Izin</button>
         </div>
         <div class="win-set-card">
           <div>
             <div style="font-size:12.5px; font-weight:600;">Semua Izin Runtime</div>
-            <div style="font-size:11px; color:var(--text-muted);">Minta notifikasi, mic, lokasi, media sekaligus</div>
+            <div style="font-size:11px; color:var(--text-muted);">Notifikasi, mic, lokasi, media</div>
           </div>
-          <button class="btn-small" onclick="try{const b=window.AndroidBridge; if(b&&b.requestPermissions)b.requestPermissions('[]'); else hdOpenAppPermissionSettings();}catch(e){hdOpenAppPermissionSettings();}">Minta Semua</button>
+          <button class="btn-small" onclick="try{const b=window.AndroidBridge;if(b&amp;&amp;b.requestPermissions)b.requestPermissions('[]');else hdOpenAppPermissionSettings();}catch(e){hdOpenAppPermissionSettings();}">Minta Semua</button>
         </div>
         <div class="win-set-card">
           <div>
             <div style="font-size:12.5px; font-weight:600;">Halaman Izin Aplikasi</div>
-            <div style="font-size:11px; color:var(--text-muted);">Buka info app → atur izin manual</div>
+            <div style="font-size:11px; color:var(--text-muted);">Info app → atur manual</div>
           </div>
           <button class="btn-small" onclick="hdOpenAppPermissionSettings()">Buka</button>
         </div>
@@ -13866,6 +13924,64 @@ function hdTrackNativeApp(pkg, name) {
   hdV3OpenedApps.unshift({ pkg, name: name || pkg });
   hdV3OpenedApps = hdV3OpenedApps.slice(0, 20);
   hdUpdateTabBadge();
+  try { if (typeof hdAddNativeDockItem === 'function') hdAddNativeDockItem(pkg, name || pkg); } catch (_) {}
+}
+
+function hdAddNativeDockItem(pkg, name) {
+  const bar = document.getElementById('running-apps-bar');
+  if (!bar) return;
+  const id = 'native_' + String(pkg).replace(/\W+/g, '_');
+  let wrap = bar.querySelector('[data-native-pkg="' + pkg + '"]');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.className = 'dock-app-wrap expanded is-running';
+    wrap.dataset.nativePkg = pkg;
+    wrap.dataset.winId = id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dock-app-btn active';
+    btn.id = 'dock_btn_' + id;
+    btn.title = name || pkg;
+    btn.innerHTML = '<span style="font-size:11px;font-weight:700;color:#e2e8f0;">' + String(name || pkg).slice(0, 2).toUpperCase() + '</span>';
+    // coba icon dari apps list
+    try {
+      const apps = (typeof window.apps !== 'undefined' && window.apps) || [];
+      const found = apps.find(a => a.packageName === pkg || a.id === pkg || a.target === pkg);
+      if (found && typeof renderAppVisual === 'function') btn.innerHTML = renderAppVisual(found);
+    } catch (_) {}
+    btn.onclick = function() {
+      if (typeof launchAndroidPackageSafely === 'function') launchAndroidPackageSafely(pkg, name);
+    };
+    wrap.appendChild(btn);
+    // tombol tutup kecil
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'dock-close-x';
+    x.textContent = '×';
+    x.title = 'Hapus dari taskbar';
+    x.onclick = function(e) {
+      e.stopPropagation();
+      if (typeof hdCloseNativeApp === 'function') hdCloseNativeApp(pkg);
+      else { wrap.remove(); try{hdV3OpenedApps=hdV3OpenedApps.filter(a=>a.pkg!==pkg);}catch(_){} }
+      try { updateDockHasAppsState(); } catch (_) {}
+    };
+    wrap.appendChild(x);
+    bar.appendChild(wrap);
+  } else {
+    wrap.classList.add('is-running');
+    const b = wrap.querySelector('.dock-app-btn');
+    if (b) b.classList.add('active');
+  }
+  try { updateDockHasAppsState(); } catch (_) {}
+  try { hdRefreshSwitcher(); } catch (_) {}
+}
+
+function hdRemoveNativeDockItem(pkg) {
+  const bar = document.getElementById('running-apps-bar');
+  if (!bar) return;
+  const wrap = bar.querySelector('[data-native-pkg="' + pkg + '"]');
+  if (wrap) wrap.remove();
+  try { updateDockHasAppsState(); } catch (_) {}
 }
 
 </script>
@@ -14954,7 +15070,7 @@ window.hdMultitaskMode = localStorage.getItem('hd_multitask_mode') || 'system'; 
 window.hdSetMultitaskMode = function(mode){
   window.hdMultitaskMode = (mode === 'hyperdesk') ? 'hyperdesk' : 'system';
   localStorage.setItem('hd_multitask_mode', window.hdMultitaskMode);
-  try{ showToast(window.hdMultitaskMode==='hyperdesk' ? 'Multitasking HyperDesk/Shizuku: ON' : 'Multitasking sistem HP: ON'); }catch(_){}
+  try{ showToast(window.hdMultitaskMode==='hyperdesk' ? 'Mode HyperDesk+Shizuku ON' : 'Mode floating sistem HP ON'); }catch(_){}
 };
 window.hdCloseNativeApp = function(pkg){
   if(!pkg) return;
@@ -14965,10 +15081,11 @@ window.hdCloseNativeApp = function(pkg){
   }catch(_){}
   try{
     hdV3OpenedApps = (hdV3OpenedApps||[]).filter(x => x.pkg !== pkg);
+    if (typeof hdRemoveNativeDockItem === 'function') hdRemoveNativeDockItem(pkg);
     hdRefreshSwitcher();
     hdUpdateTabBadge();
   }catch(_){}
-  try{ showToast('Dihapus dari multitasking HyperDesk'); }catch(_){}
+  try{ showToast('Dihapus dari taskbar HyperDesk'); }catch(_){}
 };
 </script>
 

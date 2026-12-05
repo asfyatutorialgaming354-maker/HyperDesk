@@ -25,6 +25,10 @@ import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
+import android.widget.Toast;
+import android.util.Log;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import org.json.JSONArray;
@@ -488,12 +492,303 @@ public class MainActivity extends Activity {
                 startActivity(Intent.createChooser(intent, "Buka dengan"));
             } catch (Exception ignored) {}
         }
+
+        // ─── HyperDesk update: permission & settings openers ───
+        @JavascriptInterface
+        public void openNotificationAccessSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Exception e2) {
+                        requestNotificationAccess();
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openAllFilesAccessSettings() {
+            runOnUiThread(() -> requestAllFilesAccess());
+        }
+
+        @JavascriptInterface
+        public void openManageAllFilesAccess() {
+            openAllFilesAccessSettings();
+        }
+
+        @JavascriptInterface
+        public void openDefaultLauncherSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_HOME_SETTINGS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Exception e2) {
+                        openAndroidSettings(Settings.ACTION_SETTINGS);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openAppSettings() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                    i.setData(Uri.parse("package:" + getPackageName()));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void openSystemAction(String action) {
+            runOnUiThread(() -> {
+                try {
+                    String a = action == null ? "" : action.trim().toLowerCase();
+                    Intent i;
+                    switch (a) {
+                        case "notifications":
+                        case "notification":
+                            i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+                            break;
+                        case "all_files":
+                        case "manage_storage":
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                i = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                                i.setData(Uri.parse("package:" + getPackageName()));
+                            } else {
+                                i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                                i.setData(Uri.parse("package:" + getPackageName()));
+                            }
+                            break;
+                        case "home":
+                        case "default_home":
+                            i = new Intent(Settings.ACTION_HOME_SETTINGS);
+                            break;
+                        case "wifi":
+                            i = new Intent(Settings.ACTION_WIFI_SETTINGS);
+                            break;
+                        case "bluetooth":
+                            i = new Intent(Settings.ACTION_BLUETOOTH_SETTINGS);
+                            break;
+                        case "location":
+                            i = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+                            break;
+                        case "write_settings":
+                            i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+                            i.setData(Uri.parse("package:" + getPackageName()));
+                            break;
+                        default:
+                            i = new Intent(Settings.ACTION_SETTINGS);
+                            break;
+                    }
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openInAppBrowser(String url) {
+            runOnUiThread(() -> {
+                try {
+                    String u = url == null ? "" : url.trim();
+                    if (u.isEmpty()) u = "https://www.google.com";
+                    if (!u.startsWith("http://") && !u.startsWith("https://")) {
+                        if (u.contains(".") && !u.contains(" ")) u = "https://" + u;
+                        else u = "https://www.google.com/search?q=" + Uri.encode(u);
+                    }
+                    u = u.replace("igu=1&", "").replace("&igu=1", "").replace("?igu=1", "");
+                    Intent i = new Intent(MainActivity.this, BrowserActivity.class);
+                    i.putExtra(BrowserActivity.EXTRA_URL, u);
+                    startActivity(i);
+                } catch (Exception e) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                    } catch (Exception ignored) {}
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @JavascriptInterface
+        public void launchFreeform(String packageName) {
+            if (packageName == null || packageName.isEmpty()) return;
+            runOnUiThread(() -> {
+                try {
+                    Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+                    if (launch == null) {
+                        Toast.makeText(MainActivity.this, "App tidak ditemukan", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                        launch.addFlags(Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
+                    }
+                    startActivity(launch);
+                    trackNativeApp(packageName);
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Gagal freeform", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void closeNativeApp(String packageName) {
+            // UI-only remove; force-stop butuh Shizuku/root
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "Dihapus dari taskbar HyperDesk", Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void requestPermissions(String jsonOrCsv) {
+            runOnUiThread(() -> {
+                try {
+                    java.util.ArrayList<String> list = new java.util.ArrayList<>();
+                    String raw = jsonOrCsv == null ? "" : jsonOrCsv.trim();
+                    if (raw.startsWith("[")) {
+                        org.json.JSONArray arr = new org.json.JSONArray(raw);
+                        for (int i = 0; i < arr.length(); i++) list.add(arr.getString(i));
+                    } else if (!raw.isEmpty()) {
+                        for (String p : raw.split("[,;\\s]+")) {
+                            if (p != null && !p.trim().isEmpty()) list.add(p.trim());
+                        }
+                    }
+                    if (list.isEmpty()) {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            list.add(Manifest.permission.POST_NOTIFICATIONS);
+                            list.add(Manifest.permission.READ_MEDIA_IMAGES);
+                            list.add(Manifest.permission.READ_MEDIA_VIDEO);
+                            list.add(Manifest.permission.READ_MEDIA_AUDIO);
+                        } else {
+                            list.add(Manifest.permission.READ_EXTERNAL_STORAGE);
+                        }
+                        list.add(Manifest.permission.RECORD_AUDIO);
+                        list.add(Manifest.permission.ACCESS_FINE_LOCATION);
+                        list.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+                    }
+                    java.util.ArrayList<String> need = new java.util.ArrayList<>();
+                    for (String p : list) {
+                        try {
+                            if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) need.add(p);
+                        } catch (Exception ignored) {}
+                    }
+                    if (need.isEmpty()) {
+                        Toast.makeText(MainActivity.this, "Izin sudah diberikan", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    requestPermissions(need.toArray(new String[0]), PERM_REQ);
+                } catch (Exception e) {
+                    requestMediaPermissions();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void requestPermission(String permission) {
+            if (permission == null || permission.trim().isEmpty()) {
+                requestPermissions("[]");
+                return;
+            }
+            requestPermissions("[\"" + permission.trim() + "\"]");
+        }
+
+        @JavascriptInterface
+        public void requestMicrophonePermission() {
+            requestPermission(Manifest.permission.RECORD_AUDIO);
+        }
+
+        @JavascriptInterface
+        public void requestLocationPermission() {
+            requestPermissions("[\"android.permission.ACCESS_FINE_LOCATION\",\"android.permission.ACCESS_COARSE_LOCATION\"]");
+        }
+
+        @JavascriptInterface
+        public void requestMediaPermission() {
+            requestMediaPermissions();
+        }
+
+        @JavascriptInterface
+        public void requestPhotosVideosPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions("[\"android.permission.READ_MEDIA_IMAGES\",\"android.permission.READ_MEDIA_VIDEO\"]");
+            } else {
+                requestPermissions("[\"android.permission.READ_EXTERNAL_STORAGE\"]");
+            }
+        }
+
+        @JavascriptInterface
+        public void requestMusicAudioPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermissions("[\"android.permission.READ_MEDIA_AUDIO\"]");
+            } else {
+                requestPermissions("[\"android.permission.READ_EXTERNAL_STORAGE\"]");
+            }
+        }
+
+        @JavascriptInterface
+        public void requestPostNotificationsPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                requestPermission(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                openAppSettings();
+            }
+        }
+
+        @JavascriptInterface
+        public String getActiveNotifications() {
+            return getNotifications();
+        }
+
+    }
+
+    public void trackNativeApp(String pkg) {
+        if (pkg == null || webView == null) return;
+        final String safe = pkg.replace("\\", "\\\\").replace("'", "\\'");
+        webView.post(() -> {
+            try {
+                webView.evaluateJavascript(
+                    "try{if(typeof hdTrackNativeApp==='function')hdTrackNativeApp('" + safe + "','" + safe + "');}catch(e){}",
+                    null);
+            } catch (Exception ignored) {}
+        });
     }
 
     @Override
     protected void onDestroy() {
         bgExecutor.shutdownNow();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            try {
+                webView.evaluateJavascript(
+                    "try{document.body&&document.body.classList.remove('hd-hidden');var v=document.getElementById('wallpaper-video');if(v)v.play();}catch(e){}",
+                    null);
+            } catch (Exception ignored) {}
+        }
     }
 
     @Override
